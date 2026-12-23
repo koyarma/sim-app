@@ -24,7 +24,7 @@
     .reel-item { flex: 0 0 84px; height: 60px; margin: 0 3px; border-radius: 10px; background: #1f2840; display: flex; flex-direction: column; justify-content: center; font-size: 11px; padding: 4px; border-bottom: 3px solid #64748b; }
     .reel-item.win { outline: 2px solid #facc15; background: #293554; }
     .drop-list { text-align: left; margin-top: 10px; display: grid; gap: 6px; }
-    .drop-row { display: flex; justify-content: space-between; align-items: center; background: #121826; padding: 8px 10px; border-radius: 10px; font-size: 13px; border-left: 4px solid #64748b; }
+    .drop-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #121826; padding: 8px 10px; border-radius: 10px; font-size: 13px; border-left: 4px solid #64748b; }
     .click-btn { width: 156px; height: 156px; border-radius: 50%; font-size: 20px; background: radial-gradient(circle at 30% 30%, #facc15, #d97706); color: #111827; box-shadow: 0 8px 24px rgba(245, 158, 11, 0.35); margin: 10px auto; display: flex; flex-direction: column; align-items: center; justify-content: center; }
     .click-btn:active { transform: scale(0.95); }
     .bar-wrap { width: 100%; height: 12px; background: #101522; border-radius: 999px; overflow: hidden; margin: 8px 0; border: 1px solid #2b3550; }
@@ -44,6 +44,7 @@
     <button id="nav-plinko" class="alt" onclick="showTab('plinko')">Плинко</button>
     <button id="nav-rocket" class="alt" onclick="showTab('rocket')">Ракетка</button>
     <button id="nav-clicker" class="alt" onclick="showTab('clicker')">Кликер</button>
+    <button id="nav-inv" class="alt" onclick="showTab('inv')">Инвентарь (<span id="inv-count">0</span>)</button>
   </div>
 
   <div class="card" id="tab-cases">
@@ -54,7 +55,7 @@
       <div class="reel-track" id="reel-track"></div>
     </div>
     <button id="btn-open-case" onclick="openCase()"></button>
-    <p id="case-out" class="muted">Нажми на любой кейс выше, чтобы увидеть его дроп</p>
+    <p id="case-out" class="muted">Выбитые предметы попадают во вкладку «Инвентарь»</p>
     <div class="drop-list" id="drop-list"></div>
   </div>
 
@@ -90,14 +91,37 @@
   </div>
 
   <div class="card" id="tab-clicker" hidden>
-    <h3 style="margin:4px 0;">Кликер (+0.5 монеты за клик)</h3>
+    <h3 id="clicker-title" style="margin:4px 0;">Кликер (+0.5 монеты за клик)</h3>
     <button class="click-btn" id="btn-click" onclick="tapCoin()">
-      <span>+0.5</span>
+      <span id="click-gain">+0.5</span>
       <span style="font-size:12px;font-weight:600;">1 энергия</span>
     </button>
     <div style="font-weight:700;">Энергия: <span id="en-val">100</span> / 100</div>
     <div class="bar-wrap"><div class="bar-fill" id="en-bar"></div></div>
-    <p id="en-timer" class="muted">Энергия полная (+1 раз в минуту)</p>
+    <p id="en-timer" class="muted">Энергия полная (+1 раз в 60 сек.)</p>
+    <div class="drop-list" style="margin-top:12px;">
+      <div class="drop-row" style="border-left-color:#facc15;">
+        <div>
+          <b>Сила клика</b> · ур. <span id="up-power-lvl">1</span>/10<br>
+          <span class="muted" id="up-power-desc">Сейчас +0.5 монеты за клик</span>
+        </div>
+        <button id="btn-up-power" onclick="buyPower()">40 м.</button>
+      </div>
+      <div class="drop-row" style="border-left-color:#22c55e;">
+        <div>
+          <b>Скорость регена</b> · ур. <span id="up-regen-lvl">1</span>/6<br>
+          <span class="muted" id="up-regen-desc">+1 энергия раз в 60 сек.</span>
+        </div>
+        <button id="btn-up-regen" onclick="buyRegen()">60 м.</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="tab-inv" hidden>
+    <h3 style="margin:4px 0;">Инвентарь</h3>
+    <p id="inv-summary" class="muted">Предметов: 0 · Общая цена: 0 монет</p>
+    <button id="btn-sell-all" class="take" onclick="sellAllItems()" disabled>Продать всё (0 монет)</button>
+    <div class="drop-list" id="inv-list"></div>
   </div>
 
   <script>
@@ -114,8 +138,56 @@
       balance = roundCoins(balance);
       balEl.textContent = balance;
       localStorage.setItem("sim_bal_v2", balance);
+      updateUpgradeButtons();
     }
     function addCoins(n) { balance = roundCoins(balance + n); sync(); }
+
+    let inventory = [];
+    try {
+      const savedInv = JSON.parse(localStorage.getItem("sim_inv_v1") || "[]");
+      if (Array.isArray(savedInv)) inventory = savedInv;
+    } catch (e) {
+      inventory = [];
+    }
+
+    function saveInventory() {
+      localStorage.setItem("sim_inv_v1", JSON.stringify(inventory));
+      renderInventory();
+    }
+
+    function renderInventory() {
+      document.getElementById("inv-count").textContent = inventory.length;
+      const total = roundCoins(inventory.reduce(function (sum, it) { return sum + Number(it.p || 0); }, 0));
+      document.getElementById("inv-summary").textContent = "Предметов: " + inventory.length + " · Общая цена: " + total + " монет";
+      const sellAllBtn = document.getElementById("btn-sell-all");
+      sellAllBtn.disabled = inventory.length === 0;
+      sellAllBtn.textContent = "Продать всё (" + total + " монет)";
+      const listEl = document.getElementById("inv-list");
+      if (inventory.length === 0) {
+        listEl.innerHTML = '<p class="muted" style="text-align:center;">Пока пусто — открой любой кейс.</p>';
+        return;
+      }
+      listEl.innerHTML = inventory.map(function (it, idx) {
+        return '<div class="drop-row" style="border-left-color:' + (it.c || "#64748b") + '"><span><b>' + it.n + '</b><br><span class="muted">' + it.p + ' монет</span></span><button class="take" onclick="sellItem(' + idx + ')">Продать</button></div>';
+      }).join("");
+    }
+
+    function sellItem(idx) {
+      if (idx < 0 || idx >= inventory.length) return;
+      const item = inventory.splice(idx, 1)[0];
+      balance = roundCoins(balance + Number(item.p || 0));
+      saveInventory();
+      sync();
+    }
+
+    function sellAllItems() {
+      if (inventory.length === 0) return;
+      const total = roundCoins(inventory.reduce(function (sum, it) { return sum + Number(it.p || 0); }, 0));
+      inventory = [];
+      balance = roundCoins(balance + total);
+      saveInventory();
+      sync();
+    }
 
     function setupCrispCanvas(cv, logicalW, logicalH) {
       const dpr = Math.min(3, window.devicePixelRatio || 2);
@@ -143,17 +215,77 @@
     }
 
     function showTab(name) {
-      for (const id of ["cases", "plinko", "rocket", "clicker"]) {
+      for (const id of ["cases", "plinko", "rocket", "clicker", "inv"]) {
         document.getElementById("tab-" + id).hidden = id !== name;
         const b = document.getElementById("nav-" + id);
         b.className = id === name ? "active" : "alt";
       }
       if (name === "rocket") drawRocket(rocketMult, rocketState);
       if (name === "clicker") updateEnergyUI();
+      if (name === "inv") renderInventory();
     }
 
     const MAX_ENERGY = 100;
-    const REGEN_MS = 60000;
+    const MAX_POWER_LVL = 10;
+    const MAX_REGEN_LVL = 6;
+    let powerLvl = Number(localStorage.getItem("sim_power_lvl_v1") ?? 1);
+    if (Number.isNaN(powerLvl)) powerLvl = 1;
+    powerLvl = Math.max(1, Math.min(MAX_POWER_LVL, Math.floor(powerLvl)));
+
+    let regenLvl = Number(localStorage.getItem("sim_regen_lvl_v1") ?? 1);
+    if (Number.isNaN(regenLvl)) regenLvl = 1;
+    regenLvl = Math.max(1, Math.min(MAX_REGEN_LVL, Math.floor(regenLvl)));
+
+    function clickGain() {
+      return roundCoins(powerLvl * 0.5);
+    }
+
+    function regenSec() {
+      return Math.max(10, 60 - (regenLvl - 1) * 10);
+    }
+
+    function regenMs() {
+      return regenSec() * 1000;
+    }
+
+    function powerCost() {
+      return Math.round(40 * Math.pow(1.65, powerLvl - 1));
+    }
+
+    function regenCost() {
+      return Math.round(60 * Math.pow(1.75, regenLvl - 1));
+    }
+
+    function updateUpgradeButtons() {
+      const gain = clickGain();
+      const rSec = regenSec();
+      document.getElementById("clicker-title").textContent = "Кликер (+" + gain + " монеты за клик)";
+      document.getElementById("click-gain").textContent = "+" + gain;
+      document.getElementById("up-power-lvl").textContent = powerLvl;
+      document.getElementById("up-power-desc").textContent = "Сейчас +" + gain + " монеты за клик";
+      const pBtn = document.getElementById("btn-up-power");
+      if (powerLvl >= MAX_POWER_LVL) {
+        pBtn.textContent = "Макс.";
+        pBtn.disabled = true;
+      } else {
+        const cost = powerCost();
+        pBtn.textContent = cost + " м.";
+        pBtn.disabled = balance < cost;
+      }
+
+      document.getElementById("up-regen-lvl").textContent = regenLvl;
+      document.getElementById("up-regen-desc").textContent = "+1 энергия раз в " + rSec + " сек.";
+      const rBtn = document.getElementById("btn-up-regen");
+      if (regenLvl >= MAX_REGEN_LVL) {
+        rBtn.textContent = "Макс.";
+        rBtn.disabled = true;
+      } else {
+        const cost = regenCost();
+        rBtn.textContent = cost + " м.";
+        rBtn.disabled = balance < cost;
+      }
+    }
+
     let energy = Number(localStorage.getItem("sim_energy_v1") ?? MAX_ENERGY);
     if (Number.isNaN(energy)) energy = MAX_ENERGY;
     energy = Math.max(0, Math.min(MAX_ENERGY, Math.floor(energy)));
@@ -167,6 +299,7 @@
 
     function applyEnergyRegen() {
       const now = Date.now();
+      const stepMs = regenMs();
       if (energy >= MAX_ENERGY) {
         energy = MAX_ENERGY;
         energyTs = now;
@@ -174,12 +307,37 @@
         return;
       }
       const elapsed = now - energyTs;
-      if (elapsed >= REGEN_MS) {
-        const gained = Math.floor(elapsed / REGEN_MS);
+      if (elapsed >= stepMs) {
+        const gained = Math.floor(elapsed / stepMs);
         energy = Math.min(MAX_ENERGY, energy + gained);
-        energyTs = energy >= MAX_ENERGY ? now : energyTs + gained * REGEN_MS;
+        energyTs = energy >= MAX_ENERGY ? now : energyTs + gained * stepMs;
         saveEnergy();
       }
+    }
+
+    function buyPower() {
+      if (powerLvl >= MAX_POWER_LVL) return;
+      const cost = powerCost();
+      if (balance < cost) return;
+      balance = roundCoins(balance - cost);
+      powerLvl += 1;
+      localStorage.setItem("sim_power_lvl_v1", powerLvl);
+      sync();
+      updateEnergyUI();
+    }
+
+    function buyRegen() {
+      if (regenLvl >= MAX_REGEN_LVL) return;
+      const cost = regenCost();
+      if (balance < cost) return;
+      applyEnergyRegen();
+      balance = roundCoins(balance - cost);
+      regenLvl += 1;
+      localStorage.setItem("sim_regen_lvl_v1", regenLvl);
+      energyTs = Date.now();
+      saveEnergy();
+      sync();
+      updateEnergyUI();
     }
 
     function updateEnergyUI() {
@@ -189,11 +347,12 @@
       document.getElementById("btn-click").disabled = energy < 1;
       const timerEl = document.getElementById("en-timer");
       if (energy >= MAX_ENERGY) {
-        timerEl.textContent = "Энергия полная (+1 раз в минуту)";
+        timerEl.textContent = "Энергия полная (+1 раз в " + regenSec() + " сек.)";
       } else {
-        const leftSec = Math.max(1, Math.ceil((REGEN_MS - (Date.now() - energyTs)) / 1000));
+        const leftSec = Math.max(1, Math.ceil((regenMs() - (Date.now() - energyTs)) / 1000));
         timerEl.textContent = "Следующая +1 энергия через " + leftSec + " сек.";
       }
+      updateUpgradeButtons();
     }
 
     function tapCoin() {
@@ -207,7 +366,7 @@
       }
       energy -= 1;
       saveEnergy();
-      balance = roundCoins(balance + 0.5);
+      balance = roundCoins(balance + clickGain());
       sync();
       updateEnergyUI();
     }
@@ -317,11 +476,11 @@
         } else {
           const winEl = document.getElementById("reel-slot-" + WIN_INDEX);
           if (winEl) winEl.classList.add("win");
-          balance = roundCoins(balance + winner.p);
-          sync();
+          inventory.unshift({ n: winner.n, p: winner.p, c: winner.c });
+          saveInventory();
           spinning = false;
           document.getElementById("btn-open-case").disabled = false;
-          out.textContent = "Выпало: " + winner.n + " (+" + winner.p + " монет)";
+          out.textContent = "Выпало: " + winner.n + " (" + winner.p + " м.) — добавлено в Инвентарь!";
         }
       }
       requestAnimationFrame(animateReel);
@@ -697,6 +856,7 @@
     selectCase(0);
     renderPlinkoControls();
     renderRocketControls();
+    renderInventory();
     drawPlinko();
     drawRocket(1, "idle");
     updateEnergyUI();
