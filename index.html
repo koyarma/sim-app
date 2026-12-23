@@ -7,7 +7,49 @@
   <script src="https://telegram.org"></script>
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, sans-serif; background: radial-gradient(circle at 20% 0%, #172a4a 0%, #0d111a 55%); color: #f4f6ff; padding: 12px 12px 84px; text-align: center; }
+    body {
+      margin: 0;
+      font-family: system-ui, sans-serif;
+      background: radial-gradient(circle at 18% 0%, #1d3b66 0%, #0d1526 52%, #090d16 100%);
+      color: #f4f6ff;
+      padding: 12px 12px 84px;
+      text-align: center;
+      position: relative;
+      min-height: 100vh;
+    }
+    body::before {
+      content: "🎄 ✨ ❄️ 🎁 ❄️ ✨ 🎄";
+      display: block;
+      max-width: 420px;
+      margin: 0 auto 8px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      letter-spacing: 6px;
+      background: linear-gradient(90deg, rgba(220, 38, 38, 0.35), rgba(22, 163, 74, 0.35), rgba(220, 38, 38, 0.35));
+      border: 1px solid rgba(254, 240, 138, 0.45);
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.25);
+    }
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 30;
+      background-image:
+        radial-gradient(3px 3px at 14% 12%, rgba(255, 255, 255, 0.9), transparent),
+        radial-gradient(2.5px 2.5px at 38% 28%, rgba(219, 234, 254, 0.85), transparent),
+        radial-gradient(3.5px 3.5px at 66% 18%, rgba(255, 255, 255, 0.9), transparent),
+        radial-gradient(2px 2px at 86% 36%, rgba(219, 234, 254, 0.8), transparent),
+        radial-gradient(3px 3px at 24% 64%, rgba(255, 255, 255, 0.85), transparent),
+        radial-gradient(2.5px 2.5px at 78% 72%, rgba(219, 234, 254, 0.85), transparent);
+      background-size: 260px 260px;
+      animation: snowFall 9s linear infinite;
+    }
+    @keyframes snowFall {
+      from { background-position: 0 0; }
+      to { background-position: 45px 260px; }
+    }
     .topbar { max-width: 420px; margin: 0 auto 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #171e2e; border-radius: 14px; padding: 10px 12px; border: 1px solid #26314a; }
     .bal-box { text-align: left; }
     .bal-val { font-size: 20px; font-weight: 800; }
@@ -18,18 +60,24 @@
     button.active { background: #2563eb; outline: 2px solid #93c5fd; }
     button.take { background: #16a34a; }
     button:disabled { opacity: 0.45; }
-    .snow-cap, #btn-open-multi, #btn-drop, #btn-start, #btn-run-up, #btn-streak { position: relative; overflow: visible; }
+    .snow-cap, #btn-open-multi, #btn-drop, #btn-start, #btn-run-up, #btn-streak { position: relative; overflow: visible; margin-top: 6px; }
     .snow-cap::before, #btn-open-multi::before, #btn-drop::before, #btn-start::before, #btn-run-up::before, #btn-streak::before {
-      content: ""; position: absolute; top: -5px; left: 6px; right: 6px; height: 8px;
-      border-radius: 999px 999px 6px 6px;
-      background: linear-gradient(180deg, #ffffff 0%, #dbeafe 78%, rgba(191, 219, 254, 0) 100%);
-      box-shadow: 0 2px 5px rgba(255, 255, 255, 0.35); pointer-events: none;
+      content: "";
+      position: absolute;
+      top: -6px;
+      left: 5px;
+      right: 5px;
+      height: 10px;
+      border-radius: 999px 999px 7px 7px;
+      background: linear-gradient(180deg, #ffffff 0%, #e0f2fe 82%, rgba(186, 230, 253, 0.15) 100%);
+      box-shadow: 0 2px 6px rgba(255, 255, 255, 0.45);
+      pointer-events: none;
     }
     input.bet-input { width: 104px; background: #0f1420; color: #f4f6ff; border: 1px solid #334155; border-radius: 10px; padding: 8px 9px; font-size: 13px; font-weight: 700; text-align: center; }
     input.ref-input { width: 100%; background: #0f1420; color: #cbd5e1; border: 1px solid #334155; border-radius: 10px; padding: 7px 9px; font-size: 11.5px; }
     .big { font-size: 28px; font-weight: 800; margin: 6px 0; }
     .muted { color: #96a2c2; font-size: 12.5px; margin: 4px 0; }
-    .case-list { display: grid; gap: 8px; margin-top: 8px; }
+    .case-list { display: grid; gap: 10px; margin-top: 8px; }
     .case-card { display: flex; align-items: center; gap: 12px; background: #111725; border: 1px solid #293550; border-radius: 14px; padding: 10px; text-align: left; cursor: pointer; }
     .case-square { width: 58px; height: 58px; border-radius: 12px; flex: 0 0 58px; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 800; }
     .case-info { flex: 1; }
@@ -297,7 +345,6 @@
       <button class="alt" style="width:100%;margin-top:6px;" onclick="closeProfileDrawer();showTab('bonuses')">Бонусы и кликер</button>
     </div>
   </aside>
-
   <script>
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
@@ -1170,15 +1217,17 @@
     function getPlinkoConfig(bet) {
       const b = Math.max(1, bet);
       const t = Math.min(1, Math.max(0, (b - 10) / 490));
-      const crater = +(5.5 - t * 2.0).toFixed(1);
-      const near = +(2.2 - t * 0.6).toFixed(1);
-      const mid = +(1.1 - t * 0.2).toFixed(1);
-      const low = +(0.5 - t * 0.1).toFixed(1);
+      const crater = +(5.0 - t * 2.4).toFixed(1);
+      const near = +(1.9 - t * 0.7).toFixed(1);
+      const mid = +(0.9 - t * 0.3).toFixed(1);
+      const low = +(0.3 - t * 0.1).toFixed(1);
       const mults = [crater, near, mid, low, low, mid, near, crater];
-      const power = 1.15 + t * 0.5;
+      const power = 1.25 + t * 0.5;
       const weights = mults.map(function (m, idx) {
-        const craterBoost = (idx === 0 || idx === 7) ? (0.85 - t * 0.2) : 1;
-        return craterBoost / Math.pow(m, power);
+        let factor = 1;
+        if (idx === 0 || idx === 7) factor = 1.35 - t * 0.3;
+        else if (idx === 3 || idx === 4) factor = 0.62;
+        return factor / Math.pow(m, power);
       });
       return { bet: b, rows: PLINKO_ROWS, mults: mults, weights: weights };
     }
