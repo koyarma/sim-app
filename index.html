@@ -7,60 +7,77 @@
   <script src="https://telegram.org"></script>
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, sans-serif; background: #0e121b; color: #f4f6ff; padding: 14px; text-align: center; }
-    .card { background: #181f30; border-radius: 16px; padding: 14px; margin: 10px auto; max-width: 400px; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: #0d111a; color: #f4f6ff; padding: 12px 12px 84px; text-align: center; }
+    .topbar { max-width: 420px; margin: 0 auto 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #171e2e; border-radius: 14px; padding: 10px 12px; border: 1px solid #26314a; }
+    .bal-box { text-align: left; }
+    .bal-val { font-size: 20px; font-weight: 800; }
+    .card { background: #171e2e; border-radius: 16px; padding: 14px; margin: 10px auto; max-width: 420px; border: 1px solid #242f47; }
     .row { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; align-items: center; }
     button { background: #3b82f6; color: #fff; border: 0; border-radius: 10px; padding: 9px 11px; font-size: 13px; font-weight: 700; cursor: pointer; }
-    button.alt { background: #28324b; }
+    button.alt { background: #27324b; }
     button.active { background: #2563eb; outline: 2px solid #93c5fd; }
     button.take { background: #16a34a; }
     button:disabled { opacity: 0.45; }
-    input.bet-input { width: 112px; background: #101522; color: #f4f6ff; border: 1px solid #334155; border-radius: 10px; padding: 8px 10px; font-size: 14px; font-weight: 700; text-align: center; }
-    .big { font-size: 30px; font-weight: 800; margin: 6px 0; }
-    .muted { color: #96a2c2; font-size: 13px; margin: 6px 0; }
-    .reel-wrap { position: relative; overflow: hidden; height: 78px; background: #101522; border-radius: 12px; margin: 10px 0; border: 1px solid #2b3550; }
+    input.bet-input { width: 104px; background: #0f1420; color: #f4f6ff; border: 1px solid #334155; border-radius: 10px; padding: 8px 9px; font-size: 13px; font-weight: 700; text-align: center; }
+    input.ref-input { width: 100%; background: #0f1420; color: #cbd5e1; border: 1px solid #334155; border-radius: 10px; padding: 7px 9px; font-size: 11.5px; }
+    .big { font-size: 28px; font-weight: 800; margin: 6px 0; }
+    .muted { color: #96a2c2; font-size: 12.5px; margin: 4px 0; }
+    .case-list { display: grid; gap: 8px; margin-top: 8px; }
+    .case-card { display: flex; align-items: center; gap: 12px; background: #111725; border: 1px solid #293550; border-radius: 14px; padding: 10px; text-align: left; cursor: pointer; }
+    .case-card:active { transform: scale(0.99); }
+    .case-square { width: 58px; height: 58px; border-radius: 12px; flex: 0 0 58px; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 800; }
+    .case-info { flex: 1; }
+    .case-name { font-size: 16px; font-weight: 800; }
+    .case-price { font-size: 13px; color: #facc15; font-weight: 700; margin-top: 2px; }
+    .reels-stack { display: grid; gap: 6px; margin: 10px 0; }
+    .reel-wrap { position: relative; overflow: hidden; height: 64px; background: #0e1320; border-radius: 10px; border: 1px solid #2b3550; }
     .reel-line { position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; background: #facc15; z-index: 3; transform: translateX(-50%); }
     .reel-track { display: flex; align-items: center; height: 100%; transform: translate3d(0px, 0px, 0px); }
-    .reel-item { flex: 0 0 84px; height: 60px; margin: 0 3px; border-radius: 10px; background: #1f2840; display: flex; flex-direction: column; justify-content: center; font-size: 11px; padding: 4px; border-bottom: 3px solid #64748b; }
-    .reel-item.win { outline: 2px solid #facc15; background: #293554; }
-    .drop-list { text-align: left; margin-top: 10px; display: grid; gap: 6px; }
-    .drop-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #121826; padding: 8px 10px; border-radius: 10px; font-size: 13px; border-left: 4px solid #64748b; }
-    .click-btn { width: 156px; height: 156px; border-radius: 50%; font-size: 20px; background: radial-gradient(circle at 30% 30%, #facc15, #d97706); color: #111827; box-shadow: 0 8px 24px rgba(245, 158, 11, 0.35); margin: 10px auto; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .reel-item { flex: 0 0 80px; height: 48px; margin: 0 2px; border-radius: 8px; background: #1e273f; display: flex; flex-direction: column; justify-content: center; font-size: 10.5px; padding: 3px; border-bottom: 3px solid #64748b; }
+    .reel-item.win { outline: 2px solid #facc15; background: #2b3759; }
+    .drop-list { text-align: left; margin-top: 8px; display: grid; gap: 6px; }
+    .drop-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; background: #111725; padding: 8px 9px; border-radius: 10px; font-size: 12px; border-left: 4px solid #64748b; }
+    .drop-row.picked { outline: 2px solid #facc15; background: #1d2740; }
+    .click-btn { width: 140px; height: 140px; border-radius: 50%; font-size: 20px; background: radial-gradient(circle at 30% 30%, #facc15, #d97706); color: #111827; box-shadow: 0 8px 24px rgba(245, 158, 11, 0.35); margin: 10px auto; display: flex; flex-direction: column; align-items: center; justify-content: center; }
     .click-btn:active { transform: scale(0.95); }
-    .bar-wrap { width: 100%; height: 12px; background: #101522; border-radius: 999px; overflow: hidden; margin: 8px 0; border: 1px solid #2b3550; }
+    .bar-wrap { width: 100%; height: 12px; background: #0f1420; border-radius: 999px; overflow: hidden; margin: 8px 0; border: 1px solid #2b3550; }
     .bar-fill { height: 100%; background: #22c55e; width: 100%; transition: width 0.15s; }
-    canvas { background: #0c111d; border-radius: 14px; display: block; margin: 10px auto; border: 1px solid #2b3550; box-shadow: inset 0 0 22px rgba(15, 23, 42, 0.85); }
+    canvas { background: #0c111d; border-radius: 14px; display: block; margin: 8px auto; border: 1px solid #2b3550; }
+    .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: #121826; border-top: 1px solid #27324b; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 6px 5px; }
+    .bottom-nav button { padding: 7px 2px; font-size: 11px; border-radius: 9px; background: transparent; color: #94a3b8; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .bottom-nav button.active { background: #1e2a45; color: #ffffff; outline: 1px solid #60a5fa; }
+    .modal-bg { position: fixed; inset: 0; z-index: 40; background: rgba(6, 9, 16, 0.82); display: flex; align-items: center; justify-content: center; padding: 12px; }
+    .modal-bg[hidden] { display: none; }
+    .modal-box { width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto; background: #171e2e; border-radius: 18px; padding: 14px; border: 1px solid #334155; text-align: center; }
+    .drawer-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(6, 9, 16, 0.58); opacity: 0; pointer-events: none; transition: opacity 0.22s ease; }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+    .profile-drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 55; width: 56vw; min-width: 225px; max-width: 310px; background: #151c2c; border-left: 1px solid #334155; padding: 12px; overflow-y: auto; text-align: left; transform: translateX(100%); transition: transform 0.24s ease; box-shadow: -10px 0 28px rgba(0, 0, 0, 0.45); }
+    .profile-drawer.open { transform: translateX(0); }
+    .drawer-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 10px 0; }
+    .drawer-tabs button { padding: 7px 3px; font-size: 11px; }
+    .up-wheel-wrap { position: relative; width: 196px; height: 196px; margin: 8px auto; }
+    .up-pointer { position: absolute; top: -6px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 9px solid transparent; border-right: 9px solid transparent; border-top: 16px solid #facc15; z-index: 4; }
+    .up-center { position: absolute; inset: 34px; border-radius: 50%; background: #111725; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px solid #2b3550; }
+    .scroll-list { max-height: 155px; overflow-y: auto; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="muted">Виртуальный баланс</div>
-    <div class="big"><span id="bal">50</span> монет</div>
-    <button class="alt" onclick="addCoins(500)">Бесплатный бонус +500</button>
-  </div>
-
-  <div class="row">
-    <button id="nav-cases" class="active" onclick="showTab('cases')">Кейсы</button>
-    <button id="nav-plinko" class="alt" onclick="showTab('plinko')">Плинко</button>
-    <button id="nav-rocket" class="alt" onclick="showTab('rocket')">Ракетка</button>
-    <button id="nav-clicker" class="alt" onclick="showTab('clicker')">Кликер</button>
-    <button id="nav-inv" class="alt" onclick="showTab('inv')">Инвентарь (<span id="inv-count">0</span>)</button>
+  <div class="topbar">
+    <div class="bal-box">
+      <div class="muted" style="margin:0;">Баланс</div>
+      <div class="bal-val"><span id="bal">50</span> м.</div>
+    </div>
+    <button class="alt" onclick="openProfileDrawer('inv')">Профиль<br><span style="font-size:10px;color:#93c5fd;">ID <span id="top-uid">0</span></span></button>
   </div>
 
   <div class="card" id="tab-cases">
-    <div class="row" id="case-tabs"></div>
-    <h3 id="case-title" style="margin:10px 0 4px;"></h3>
-    <div class="reel-wrap">
-      <div class="reel-line"></div>
-      <div class="reel-track" id="reel-track"></div>
-    </div>
-    <button id="btn-open-case" onclick="openCase()"></button>
-    <p id="case-out" class="muted">Выбитые предметы попадают во вкладку «Инвентарь»</p>
-    <div class="drop-list" id="drop-list"></div>
+    <h3 style="margin:2px 0 4px;">Кейсы</h3>
+    <p class="muted">Нажми на кейс, чтобы выбрать количество линий (1–5) и открыть</p>
+    <div class="case-list" id="case-cards"></div>
   </div>
 
   <div class="card" id="tab-plinko" hidden>
-    <h3 style="margin:4px 0;">Плинко · 8 делений (кратеры 🌋 по краям)</h3>
+    <h3 style="margin:2px 0;">Плинко · 8 делений (кратеры 🌋)</h3>
     <div class="row" id="plinko-bets"></div>
     <div class="row" style="margin-top:8px;">
       <span class="muted">Ставка:</span>
@@ -73,8 +90,38 @@
     <div class="drop-list" id="plinko-odds"></div>
   </div>
 
+  <div class="card" id="tab-upgrade" hidden>
+    <h3 style="margin:2px 0;">Апгрейд</h3>
+    <div class="up-wheel-wrap">
+      <div class="up-pointer"></div>
+      <canvas id="up-cv"></canvas>
+      <div class="up-center">
+        <div class="big" id="up-pct-label" style="margin:0;">50%</div>
+        <div class="muted" id="up-target-val" style="margin:2px 0;">Цель: 0 м.</div>
+      </div>
+    </div>
+    <div class="row">
+      <button class="alt" onclick="setUpPct(75)">75%</button>
+      <button class="alt" onclick="setUpPct(50)">50%</button>
+      <button class="alt" onclick="setUpPct(35)">35%</button>
+      <button class="alt" onclick="setUpPct(10)">10%</button>
+      <input id="up-pct-input" class="bet-input" style="width:74px;" type="number" min="1" max="90" value="50" oninput="onUpPctInput()">
+    </div>
+    <div class="row" style="margin-top:8px;">
+      <span class="muted">Доплата монетами:</span>
+      <input id="up-extra-input" class="bet-input" style="width:92px;" type="number" min="0" step="1" value="0" oninput="onUpExtraInput()">
+    </div>
+    <p id="up-stake-info" class="muted">Выбери предмет из инвентаря ниже</p>
+    <button id="btn-run-up" onclick="runUpgrade()" disabled>Апгрейд</button>
+    <p id="up-out" class="muted"></p>
+    <div style="text-align:left;font-size:12.5px;font-weight:700;margin-top:8px;">1. Твой предмет (или ставка только монетами):</div>
+    <div class="drop-list scroll-list" id="up-inv-list"></div>
+    <div style="text-align:left;font-size:12.5px;font-weight:700;margin-top:10px;">2. Или выбери конкретную вещь как цель:</div>
+    <div class="drop-list scroll-list" id="up-target-list"></div>
+  </div>
+
   <div class="card" id="tab-rocket" hidden>
-    <h3 id="rocket-title" style="margin:4px 0;">Ракетка (ставка 50 монет)</h3>
+    <h3 id="rocket-title" style="margin:2px 0;">Ракетка (ставка 50 монет)</h3>
     <div class="row" id="rocket-bets"></div>
     <div class="row" style="margin-top:8px;">
       <span class="muted">Ставка:</span>
@@ -90,8 +137,35 @@
     <p id="rocket-out" class="muted">До x2 долетает лишь в 17% запусков</p>
   </div>
 
-  <div class="card" id="tab-clicker" hidden>
-    <h3 id="clicker-title" style="margin:4px 0;">Кликер (+0.5 монеты за клик)</h3>
+  <div class="card" id="tab-bonuses" hidden>
+    <h3 style="margin:2px 0;">Бонусы и кликер</h3>
+    <div class="case-list">
+      <div class="case-card" onclick="openRefCaseModal()">
+        <div class="case-square" style="background:linear-gradient(135deg,#0ea5e9,#1d4ed8);">🎁</div>
+        <div class="case-info">
+          <div class="case-name">Реферальный кейс</div>
+          <div class="case-price">Доступно: <span id="bonus-ref-cases">0</span> шт. (за ввод кода)</div>
+        </div>
+        <button class="take" id="btn-open-ref-card">Открыть</button>
+      </div>
+    </div>
+    <div class="drop-list">
+      <div class="drop-row" style="border-left-color:#22c55e;">
+        <div>
+          <b>Ежедневный бонус</b><br>
+          <span class="muted" id="daily-status">+100 монет раз в 24 часа</span>
+        </div>
+        <button class="take" id="btn-daily" onclick="claimDailyBonus()">+100 м.</button>
+      </div>
+      <div class="drop-row" style="border-left-color:#38bdf8;">
+        <div>
+          <b>Тестовый бонус</b><br>
+          <span class="muted">Мгновенное пополнение баланса</span>
+        </div>
+        <button class="alt" onclick="addCoins(500)">+500 м.</button>
+      </div>
+    </div>
+    <h4 id="clicker-title" style="margin:12px 0 4px;">Кликер (+0.5 монеты за клик)</h4>
     <button class="click-btn" id="btn-click" onclick="tapCoin()">
       <span id="click-gain">+0.5</span>
       <span style="font-size:12px;font-weight:600;">1 энергия</span>
@@ -99,7 +173,7 @@
     <div style="font-weight:700;">Энергия: <span id="en-val">100</span> / 100</div>
     <div class="bar-wrap"><div class="bar-fill" id="en-bar"></div></div>
     <p id="en-timer" class="muted">Энергия полная (+1 раз в 60 сек.)</p>
-    <div class="drop-list" style="margin-top:12px;">
+    <div class="drop-list" style="margin-top:10px;">
       <div class="drop-row" style="border-left-color:#facc15;">
         <div>
           <b>Сила клика</b> · ур. <span id="up-power-lvl">1</span>/10<br>
@@ -117,28 +191,304 @@
     </div>
   </div>
 
-  <div class="card" id="tab-inv" hidden>
-    <h3 style="margin:4px 0;">Инвентарь</h3>
-    <p id="inv-summary" class="muted">Предметов: 0 · Общая цена: 0 монет</p>
-    <button id="btn-sell-all" class="take" onclick="sellAllItems()" disabled>Продать всё (0 монет)</button>
-    <div class="drop-list" id="inv-list"></div>
+  <div class="bottom-nav">
+    <button id="nav-cases" class="active" onclick="showTab('cases')"><span>📦</span><span>Кейсы</span></button>
+    <button id="nav-plinko" onclick="showTab('plinko')"><span>⚪</span><span>Плинко</span></button>
+    <button id="nav-upgrade" onclick="showTab('upgrade')"><span>⚡</span><span>Апгрейд</span></button>
+    <button id="nav-rocket" onclick="showTab('rocket')"><span>🚀</span><span>Ракетка</span></button>
+    <button id="nav-bonuses" onclick="showTab('bonuses')"><span>🎁</span><span>Бонусы</span></button>
   </div>
+
+  <div class="modal-bg" id="case-modal" hidden>
+    <div class="modal-box">
+      <div class="row" style="justify-content:space-between;">
+        <h3 id="modal-case-title" style="margin:0;">Кейс</h3>
+        <button class="alt" id="btn-close-case" onclick="closeCaseModal()">✕</button>
+      </div>
+      <div class="row" style="margin-top:10px;" id="case-qty-row"></div>
+      <div class="reels-stack" id="reels-stack"></div>
+      <button id="btn-open-multi" onclick="openCaseMulti()">Открыть</button>
+      <p id="case-out" class="muted">Выпавшие предметы попадают в Инвентарь (в Профиле)</p>
+      <div class="drop-list" id="modal-drop-list"></div>
+    </div>
+  </div>
+
+  <div class="drawer-backdrop" id="drawer-backdrop" onclick="closeProfileDrawer()"></div>
+  <aside class="profile-drawer" id="profile-drawer">
+    <div class="row" style="justify-content:space-between;">
+      <div>
+        <div style="font-size:15px;font-weight:800;">Профиль</div>
+        <div class="muted" style="margin:0;">ID <span id="prof-uid">0</span> · <span id="prof-bal">50</span> м.</div>
+      </div>
+      <button class="alt" onclick="closeProfileDrawer()">✕</button>
+    </div>
+
+    <div class="drawer-tabs">
+      <button id="dtab-inv" class="active" onclick="switchDrawerTab('inv')">Вещи (<span id="inv-count">0</span>)</button>
+      <button id="dtab-refs" class="alt" onclick="switchDrawerTab('refs')">Рефералы</button>
+      <button id="dtab-bonus" class="alt" onclick="switchDrawerTab('bonus')">Бонусы</button>
+    </div>
+
+    <div id="dpanel-inv">
+      <p id="inv-summary" class="muted">Предметов: 0 · 0 м.</p>
+      <button id="btn-sell-all" class="take" style="width:100%;" onclick="sellAllItems()" disabled>Продать всё (0 м.)</button>
+      <div class="drop-list" id="inv-list"></div>
+    </div>
+
+    <div id="dpanel-refs" hidden>
+      <div class="drop-list">
+        <div class="drop-row" style="border-left-color:#38bdf8;">
+          <span>Твой код</span>
+          <b id="prof-ref-code">REF-0</b>
+        </div>
+        <div class="drop-row" style="border-left-color:#a855f7;">
+          <span>Пригласил</span>
+          <b id="prof-inviter">нет</b>
+        </div>
+        <div class="drop-row" style="border-left-color:#22c55e;">
+          <span>5% с выигрышей ≥500</span>
+          <b><span id="prof-ref-earn">0</span> м.</b>
+        </div>
+      </div>
+      <p class="muted" style="margin-top:8px;">Ссылка даёт пригласившему 5% от выигрышей от 500 м., а ввод кода — 1 Реферальный кейс:</p>
+      <input class="ref-input" id="ref-link-input" readonly>
+      <div class="row" style="margin-top:6px;">
+        <button style="flex:1;" onclick="copyRefLink()">Копировать</button>
+        <button class="take" style="flex:1;" onclick="shareRefTelegram()">В TG</button>
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <input class="ref-input" id="manual-ref-input" placeholder="Код друга (REF-...)">
+        <button class="alt" style="width:100%;" id="btn-apply-ref" onclick="applyManualRef()">Активировать (+1 кейс)</button>
+      </div>
+      <p id="ref-status" class="muted"></p>
+    </div>
+
+    <div id="dpanel-bonus" hidden>
+      <div class="drop-list">
+        <div class="drop-row" style="border-left-color:#0ea5e9;">
+          <div>
+            <b>Реф. кейс</b><br>
+            <span class="muted">В наличии: <span id="drawer-ref-cases">0</span> шт.</span>
+          </div>
+          <button class="take" onclick="closeProfileDrawer();showTab('bonuses');openRefCaseModal()">Кейс</button>
+        </div>
+        <div class="drop-row" style="border-left-color:#22c55e;">
+          <div>
+            <b>Ежедневный</b><br>
+            <span class="muted" id="drawer-daily-status">+100 м. / 24ч</span>
+          </div>
+          <button class="take" id="btn-drawer-daily" onclick="claimDailyBonus()">+100</button>
+        </div>
+        <div class="drop-row" style="border-left-color:#38bdf8;">
+          <div>
+            <b>Бонус</b><br>
+            <span class="muted">На тест игр</span>
+          </div>
+          <button class="alt" onclick="addCoins(500)">+500</button>
+        </div>
+      </div>
+      <button style="width:100%;margin-top:8px;" onclick="closeProfileDrawer();showTab('bonuses')">Открыть бонусы и кликер</button>
+    </div>
+  </aside>
 
   <script>
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
 
-    let balance = Number(localStorage.getItem("sim_bal_v2") ?? 50);
-    if (Number.isNaN(balance)) balance = 50;
-    const balEl = document.getElementById("bal");
     function roundCoins(n) {
       return Math.round(n * 10) / 10;
     }
+
+    function getOrCreateUid() {
+      const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+      if (tgUser && tgUser.id) return String(tgUser.id);
+      let saved = localStorage.getItem("sim_uid_v1");
+      if (!saved) {
+        saved = String(100000 + Math.floor(Math.random() * 899999));
+        localStorage.setItem("sim_uid_v1", saved);
+      }
+      return saved;
+    }
+
+    const USER_ID = getOrCreateUid();
+    const MY_REF_CODE = "REF-" + USER_ID;
+    document.getElementById("top-uid").textContent = USER_ID;
+    document.getElementById("prof-uid").textContent = USER_ID;
+    document.getElementById("prof-ref-code").textContent = MY_REF_CODE;
+
+    let balance = Number(localStorage.getItem("sim_bal_v2") ?? 50);
+    if (Number.isNaN(balance)) balance = 50;
+
+    let refCases = Number(localStorage.getItem("sim_ref_cases_v1") ?? 0);
+    if (Number.isNaN(refCases) || refCases < 0) refCases = 0;
+
+    let refEarned = Number(localStorage.getItem("sim_ref_earned_v1") ?? 0);
+    if (Number.isNaN(refEarned) || refEarned < 0) refEarned = 0;
+
+    function saveRefState() {
+      localStorage.setItem("sim_ref_cases_v1", refCases);
+      localStorage.setItem("sim_ref_earned_v1", roundCoins(refEarned));
+      document.getElementById("bonus-ref-cases").textContent = refCases;
+      document.getElementById("drawer-ref-cases").textContent = refCases;
+      document.getElementById("prof-ref-earn").textContent = roundCoins(refEarned);
+    }
+
+    function normalizeRefCode(raw) {
+      const clean = String(raw || "").trim().toUpperCase();
+      if (!clean) return "";
+      return clean.startsWith("REF-") ? clean : ("REF-" + clean);
+    }
+
+    function claimReferral(rawCode) {
+      const code = normalizeRefCode(rawCode);
+      if (!code || code === MY_REF_CODE || localStorage.getItem("sim_ref_used_v2")) {
+        return false;
+      }
+      localStorage.setItem("sim_ref_used_v2", code);
+      refCases += 1;
+      saveRefState();
+      return true;
+    }
+
+    function trackBigWin(winAmount) {
+      const amount = Number(winAmount || 0);
+      if (amount >= 500 && localStorage.getItem("sim_ref_used_v2")) {
+        const bonus5 = roundCoins(amount * 0.05);
+        refEarned = roundCoins(refEarned + bonus5);
+        saveRefState();
+      }
+    }
+
+    (function handleIncomingRef() {
+      const params = new URLSearchParams(window.location.search);
+      const ref = params.get("ref");
+      if (ref) claimReferral(ref);
+    })();
+
+    function getRefUrl() {
+      const base = window.location.origin + window.location.pathname;
+      return base + "?ref=" + encodeURIComponent(MY_REF_CODE);
+    }
+
+    function refreshDrawerData() {
+      const usedBy = localStorage.getItem("sim_ref_used_v2");
+      document.getElementById("prof-bal").textContent = balance;
+      document.getElementById("prof-inviter").textContent = usedBy ? usedBy : "нет";
+      document.getElementById("manual-ref-input").disabled = Boolean(usedBy);
+      document.getElementById("btn-apply-ref").disabled = Boolean(usedBy);
+      document.getElementById("ref-link-input").value = getRefUrl();
+      saveRefState();
+      renderInventory();
+      updateDailyBonusUI();
+    }
+
+    function switchDrawerTab(name) {
+      for (const id of ["inv", "refs", "bonus"]) {
+        document.getElementById("dpanel-" + id).hidden = id !== name;
+        document.getElementById("dtab-" + id).className = id === name ? "active" : "alt";
+      }
+      refreshDrawerData();
+    }
+
+    function openProfileDrawer(tab) {
+      document.getElementById("ref-status").textContent = localStorage.getItem("sim_ref_used_v2") ? "Код уже активирован — 5% с выигрышей от 500 м. активны." : "";
+      switchDrawerTab(tab || "inv");
+      document.getElementById("drawer-backdrop").classList.add("open");
+      document.getElementById("profile-drawer").classList.add("open");
+    }
+
+    function closeProfileDrawer() {
+      document.getElementById("drawer-backdrop").classList.remove("open");
+      document.getElementById("profile-drawer").classList.remove("open");
+    }
+
+    function applyManualRef() {
+      const code = normalizeRefCode(document.getElementById("manual-ref-input").value);
+      const status = document.getElementById("ref-status");
+      if (localStorage.getItem("sim_ref_used_v2")) {
+        status.textContent = "Реферальный код уже активирован ранее.";
+        return;
+      }
+      if (!code || code === MY_REF_CODE) {
+        status.textContent = "Введи чужой реферальный код (REF-...).";
+        return;
+      }
+      if (claimReferral(code)) {
+        refreshDrawerData();
+        status.textContent = "Код " + code + " принят! +1 Реферальный кейс в разделе «Бонусы».";
+      }
+    }
+
+    function copyRefLink() {
+      const url = getRefUrl();
+      const status = document.getElementById("ref-status");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () {
+          status.textContent = "Ссылка скопирована!";
+        }).catch(function () {
+          status.textContent = "Выдели ссылку выше и скопируй вручную.";
+        });
+      } else {
+        const inp = document.getElementById("ref-link-input");
+        inp.focus();
+        inp.select();
+        status.textContent = "Ссылка выделена — нажми «Копировать».";
+      }
+    }
+
+    function shareRefTelegram() {
+      const url = getRefUrl();
+      const text = "Заходи по моей ссылке и введи код " + MY_REF_CODE + " — получишь бесплатный Реферальный кейс!";
+      const shareUrl = "https://t.me" + encodeURIComponent(url) + "&text=" + encodeURIComponent(text);
+      if (tg && tg.openTelegramLink) {
+        tg.openTelegramLink(shareUrl);
+      } else {
+        window.open(shareUrl, "_blank");
+      }
+    }
+
+    const DAILY_MS = 86400000;
+    let lastDailyTs = Number(localStorage.getItem("sim_daily_ts_v1") ?? 0);
+    if (Number.isNaN(lastDailyTs)) lastDailyTs = 0;
+
+    function updateDailyBonusUI() {
+      const left = DAILY_MS - (Date.now() - lastDailyTs);
+      const ready = left <= 0;
+      const b1 = document.getElementById("btn-daily");
+      const b2 = document.getElementById("btn-drawer-daily");
+      const s1 = document.getElementById("daily-status");
+      const s2 = document.getElementById("drawer-daily-status");
+      b1.disabled = !ready;
+      b2.disabled = !ready;
+      if (ready) {
+        s1.textContent = "Готов к получению (+100 монет)";
+        s2.textContent = "Готов (+100 м.)";
+      } else {
+        const hrs = Math.floor(left / 3600000);
+        const mins = Math.ceil((left % 3600000) / 60000);
+        const text = "Через " + hrs + " ч. " + mins + " мин.";
+        s1.textContent = text;
+        s2.textContent = text;
+      }
+    }
+
+    function claimDailyBonus() {
+      if (Date.now() - lastDailyTs < DAILY_MS) return;
+      lastDailyTs = Date.now();
+      localStorage.setItem("sim_daily_ts_v1", lastDailyTs);
+      balance = roundCoins(balance + 100);
+      sync();
+      updateDailyBonusUI();
+    }
+
+    const balEl = document.getElementById("bal");
     function sync() {
       balance = roundCoins(balance);
       balEl.textContent = balance;
+      document.getElementById("prof-bal").textContent = balance;
       localStorage.setItem("sim_bal_v2", balance);
       updateUpgradeButtons();
+      renderUpgradeUI();
     }
     function addCoins(n) { balance = roundCoins(balance + n); sync(); }
 
@@ -150,32 +500,40 @@
       inventory = [];
     }
 
+    let selectedInvIdx = -1;
+
     function saveInventory() {
+      if (selectedInvIdx >= inventory.length) selectedInvIdx = inventory.length - 1;
       localStorage.setItem("sim_inv_v1", JSON.stringify(inventory));
       renderInventory();
+      renderUpgradeUI();
     }
 
     function renderInventory() {
       document.getElementById("inv-count").textContent = inventory.length;
       const total = roundCoins(inventory.reduce(function (sum, it) { return sum + Number(it.p || 0); }, 0));
-      document.getElementById("inv-summary").textContent = "Предметов: " + inventory.length + " · Общая цена: " + total + " монет";
+      document.getElementById("inv-summary").textContent = "Предметов: " + inventory.length + " · " + total + " м.";
       const sellAllBtn = document.getElementById("btn-sell-all");
       sellAllBtn.disabled = inventory.length === 0;
-      sellAllBtn.textContent = "Продать всё (" + total + " монет)";
+      sellAllBtn.textContent = "Продать всё (" + total + " м.)";
       const listEl = document.getElementById("inv-list");
       if (inventory.length === 0) {
-        listEl.innerHTML = '<p class="muted" style="text-align:center;">Пока пусто — открой любой кейс.</p>';
+        listEl.innerHTML = '<p class="muted" style="text-align:center;">Пока пусто — открой кейс.</p>';
         return;
       }
       listEl.innerHTML = inventory.map(function (it, idx) {
-        return '<div class="drop-row" style="border-left-color:' + (it.c || "#64748b") + '"><span><b>' + it.n + '</b><br><span class="muted">' + it.p + ' монет</span></span><button class="take" onclick="sellItem(' + idx + ')">Продать</button></div>';
+        return '<div class="drop-row" style="border-left-color:' + (it.c || "#64748b") + '"><span><b>' + it.n + '</b><br><span class="muted">' + it.p + ' м.</span></span><button class="take" onclick="sellItem(' + idx + ')">Продать</button></div>';
       }).join("");
     }
 
     function sellItem(idx) {
       if (idx < 0 || idx >= inventory.length) return;
       const item = inventory.splice(idx, 1)[0];
-      balance = roundCoins(balance + Number(item.p || 0));
+      const sale = Number(item.p || 0);
+      if (selectedInvIdx === idx) selectedInvIdx = -1;
+      else if (selectedInvIdx > idx) selectedInvIdx -= 1;
+      balance = roundCoins(balance + sale);
+      trackBigWin(sale);
       saveInventory();
       sync();
     }
@@ -184,7 +542,9 @@
       if (inventory.length === 0) return;
       const total = roundCoins(inventory.reduce(function (sum, it) { return sum + Number(it.p || 0); }, 0));
       inventory = [];
+      selectedInvIdx = -1;
       balance = roundCoins(balance + total);
+      trackBigWin(total);
       saveInventory();
       sync();
     }
@@ -215,14 +575,427 @@
     }
 
     function showTab(name) {
-      for (const id of ["cases", "plinko", "rocket", "clicker", "inv"]) {
+      for (const id of ["cases", "plinko", "upgrade", "rocket", "bonuses"]) {
         document.getElementById("tab-" + id).hidden = id !== name;
         const b = document.getElementById("nav-" + id);
-        b.className = id === name ? "active" : "alt";
+        b.className = id === name ? "active" : "";
       }
       if (name === "rocket") drawRocket(rocketMult, rocketState);
-      if (name === "clicker") updateEnergyUI();
-      if (name === "inv") renderInventory();
+      if (name === "bonuses") {
+        saveRefState();
+        updateEnergyUI();
+        updateDailyBonusUI();
+      }
+      if (name === "upgrade") {
+        renderUpgradeUI();
+        drawUpgradeWheel(upPct, upAngle);
+      }
+    }
+
+    const CASES = [
+      {
+        name: "Бомж",
+        icon: "📦",
+        bg: "linear-gradient(135deg, #475569, #1e293b)",
+        price: 30,
+        items: [
+          { n: "10 монет", p: 10, w: 42, c: "#64748b" },
+          { n: "Картонная коробка", p: 25, w: 25, c: "#38bdf8" },
+          { n: "Мелочь в кармане", p: 30, w: 17, c: "#22c55e" },
+          { n: "Рваный рюкзак", p: 45, w: 11, c: "#a855f7" },
+          { n: "Кошелёк", p: 100, w: 5, c: "#facc15" }
+        ]
+      },
+      {
+        name: "Продвинутый",
+        icon: "📱",
+        bg: "linear-gradient(135deg, #7c3aed, #312e81)",
+        price: 100,
+        items: [
+          { n: "50 монет", p: 50, w: 42, c: "#64748b" },
+          { n: "Бургер", p: 85, w: 25, c: "#38bdf8" },
+          { n: "Кошелёк", p: 100, w: 17, c: "#22c55e" },
+          { n: "Наушники", p: 130, w: 11, c: "#a855f7" },
+          { n: "Телефон", p: 250, w: 5, c: "#facc15" }
+        ]
+      },
+      {
+        name: "Богач",
+        icon: "👑",
+        bg: "linear-gradient(135deg, #f59e0b, #b45309)",
+        price: 500,
+        items: [
+          { n: "250 монет", p: 250, w: 42, c: "#64748b" },
+          { n: "Телефон", p: 250, w: 25, c: "#38bdf8" },
+          { n: "Ролекс часы", p: 500, w: 17, c: "#22c55e" },
+          { n: "Игровой ПК", p: 650, w: 11, c: "#ec4899" },
+          { n: "Джекпот", p: 1050, w: 5, c: "#facc15" }
+        ]
+      }
+    ];
+
+    const REF_CASE = {
+      name: "Реферальный",
+      icon: "🎁",
+      bg: "linear-gradient(135deg, #0ea5e9, #1d4ed8)",
+      price: 0,
+      isRef: true,
+      items: [
+        { n: "Учебник", p: 25, w: 55, c: "#38bdf8" },
+        { n: "Рюкзак школьника", p: 50, w: 30, c: "#a855f7" },
+        { n: "Кошелёк", p: 100, w: 15, c: "#facc15" }
+      ]
+    };
+
+    function renderCaseCards() {
+      document.getElementById("case-cards").innerHTML = CASES.map(function (c, i) {
+        return '<div class="case-card" onclick="openCaseModal(' + i + ')">' +
+          '<div class="case-square" style="background:' + c.bg + ';">' + c.icon + '</div>' +
+          '<div class="case-info">' +
+            '<div class="case-name">' + c.name + '</div>' +
+            '<div class="case-price">' + c.price + ' монет</div>' +
+          '</div>' +
+          '<button class="alt">Открыть</button>' +
+        '</div>';
+      }).join("");
+    }
+
+    let activeCaseObj = CASES[0];
+    let caseQty = 1;
+    let spinning = false;
+    const WIN_INDEX = 26;
+    const SLOT_W = 84;
+
+    function rollItem(c) {
+      let r = Math.random() * 100;
+      for (const it of c.items) {
+        r -= it.w;
+        if (r <= 0) return it;
+      }
+      return c.items[0];
+    }
+
+    function buildReelRows(c, winners) {
+      const stack = document.getElementById("reels-stack");
+      let html = "";
+      for (let line = 0; line < caseQty; line++) {
+        let cells = "";
+        for (let i = 0; i < 34; i++) {
+          const it = (i === WIN_INDEX && winners && winners[line]) ? winners[line] : rollItem(c);
+          cells += '<div class="reel-item" id="rs-' + line + '-' + i + '" style="border-bottom-color:' + it.c + '"><b>' + it.n + '</b><span>' + it.p + ' м.</span></div>';
+        }
+        html += '<div class="reel-wrap"><div class="reel-line"></div><div class="reel-track" id="rt-' + line + '">' + cells + '</div></div>';
+      }
+      stack.innerHTML = html;
+    }
+
+    function showCaseModalWith(c) {
+      activeCaseObj = c;
+      caseQty = 1;
+      document.getElementById("modal-case-title").textContent = "Кейс «" + c.name + "»";
+      document.getElementById("modal-drop-list").innerHTML = c.items.map(function (it) {
+        return '<div class="drop-row" style="border-left-color:' + it.c + '"><span><b>' + it.n + '</b> · ' + it.w + '%</span><span>' + it.p + ' монет</span></div>';
+      }).join("");
+      document.getElementById("case-out").textContent = c.isRef
+        ? ("Доступно бесплатных открытий: " + refCases + " шт.")
+        : "Выбери количество линий и нажми открыть";
+      renderCaseQtyControls();
+      buildReelRows(c, null);
+      document.getElementById("case-modal").hidden = false;
+    }
+
+    function openCaseModal(idx) {
+      showCaseModalWith(CASES[idx]);
+    }
+
+    function openRefCaseModal() {
+      showCaseModalWith(REF_CASE);
+    }
+
+    function closeCaseModal() {
+      if (spinning) return;
+      document.getElementById("case-modal").hidden = true;
+    }
+
+    function setCaseQty(q) {
+      if (spinning) return;
+      caseQty = q;
+      renderCaseQtyControls();
+      buildReelRows(activeCaseObj, null);
+    }
+
+    function renderCaseQtyControls() {
+      const c = activeCaseObj;
+      if (c.isRef) {
+        document.getElementById("case-qty-row").innerHTML = '<button class="active">x1 (бонусный)</button>';
+        const btn = document.getElementById("btn-open-multi");
+        btn.textContent = refCases > 0 ? "Открыть бесплатно (осталось " + refCases + ")" : "Введи код друга в Профиле";
+        btn.disabled = refCases < 1;
+        return;
+      }
+      document.getElementById("case-qty-row").innerHTML = [1, 2, 3, 4, 5].map(function (q) {
+        return '<button class="' + (q === caseQty ? "active" : "alt") + '" onclick="setCaseQty(' + q + ')">x' + q + '</button>';
+      }).join("");
+      const btn = document.getElementById("btn-open-multi");
+      btn.disabled = false;
+      btn.textContent = "Открыть " + caseQty + " шт. за " + (c.price * caseQty) + " монет";
+    }
+
+    function openCaseMulti() {
+      if (spinning) return;
+      const c = activeCaseObj;
+      const out = document.getElementById("case-out");
+      if (c.isRef) {
+        if (refCases < 1) {
+          out.textContent = "Нет реферальных кейсов — введи код друга в Профиле.";
+          return;
+        }
+        refCases -= 1;
+        saveRefState();
+      } else {
+        const totalCost = roundCoins(c.price * caseQty);
+        if (balance < totalCost) {
+          out.textContent = "Не хватает монет — нужно " + totalCost + " м.";
+          return;
+        }
+        balance = roundCoins(balance - totalCost);
+        sync();
+      }
+
+      spinning = true;
+      document.getElementById("btn-open-multi").disabled = true;
+      document.getElementById("btn-close-case").disabled = true;
+
+      const winners = [];
+      for (let line = 0; line < caseQty; line++) {
+        winners.push(rollItem(c));
+      }
+      buildReelRows(c, winners);
+
+      const targets = [];
+      for (let line = 0; line < caseQty; line++) {
+        const tr = document.getElementById("rt-" + line);
+        const w = tr.parentElement.clientWidth || 320;
+        const jitter = Math.floor((Math.random() - 0.5) * 32);
+        targets.push(-(WIN_INDEX * SLOT_W + SLOT_W / 2 - w / 2 + jitter));
+      }
+
+      const start = performance.now();
+      const duration = 2600;
+      out.textContent = c.isRef ? "Крутим Реферальный кейс..." : ("Крутим " + caseQty + " линий...");
+
+      function tick(now) {
+        const p = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - p, 3);
+        for (let line = 0; line < caseQty; line++) {
+          const tr = document.getElementById("rt-" + line);
+          if (tr) tr.style.transform = "translate3d(" + (targets[line] * eased).toFixed(1) + "px, 0px, 0px)";
+        }
+        if (p < 1) {
+          requestAnimationFrame(tick);
+        } else {
+          const names = [];
+          for (let line = 0; line < caseQty; line++) {
+            const winEl = document.getElementById("rs-" + line + "-" + WIN_INDEX);
+            if (winEl) winEl.classList.add("win");
+            const wItem = winners[line];
+            inventory.unshift({ n: wItem.n, p: wItem.p, c: wItem.c });
+            names.push(wItem.n + " (" + wItem.p + " м.)");
+          }
+          saveInventory();
+          spinning = false;
+          document.getElementById("btn-close-case").disabled = false;
+          renderCaseQtyControls();
+          out.textContent = "Выпало: " + names.join(", ");
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+
+    const UPGRADE_TARGETS = [
+      { n: "Учебник", p: 25, c: "#38bdf8" },
+      { n: "Рюкзак школьника", p: 50, c: "#a855f7" },
+      { n: "Бургер", p: 85, c: "#38bdf8" },
+      { n: "Кошелёк", p: 100, c: "#22c55e" },
+      { n: "Наушники", p: 130, c: "#a855f7" },
+      { n: "Телефон", p: 250, c: "#facc15" },
+      { n: "Ролекс часы", p: 500, c: "#22c55e" },
+      { n: "Игровой ПК", p: 650, c: "#ec4899" },
+      { n: "Джекпот", p: 1050, c: "#facc15" },
+      { n: "Спорткар", p: 2500, c: "#f97316" }
+    ];
+
+    const upCv = document.getElementById("up-cv");
+    const upCtx = setupCrispCanvas(upCv, 196, 196);
+    let upPct = 50;
+    let upExtra = 0;
+    let upTargetIdx = -1;
+    let upSpinning = false;
+    let upAngle = 0;
+
+    function getUpStake() {
+      const itemPrice = (selectedInvIdx >= 0 && inventory[selectedInvIdx]) ? Number(inventory[selectedInvIdx].p) : 0;
+      const extra = Math.max(0, roundCoins(upExtra));
+      return { itemPrice: itemPrice, extra: extra, total: roundCoins(itemPrice + extra) };
+    }
+
+    function getUpTarget() {
+      const stake = getUpStake();
+      if (upTargetIdx >= 0 && UPGRADE_TARGETS[upTargetIdx]) {
+        return UPGRADE_TARGETS[upTargetIdx];
+      }
+      const price = Math.max(10, roundCoins(stake.total * (92 / Math.max(1, upPct))));
+      return { n: "Награда " + price + " м.", p: price, c: "#facc15" };
+    }
+
+    function setUpPct(val) {
+      if (upSpinning) return;
+      upTargetIdx = -1;
+      upPct = Math.max(1, Math.min(90, Math.round(val)));
+      document.getElementById("up-pct-input").value = upPct;
+      renderUpgradeUI();
+      drawUpgradeWheel(upPct, upAngle);
+    }
+
+    function onUpPctInput() {
+      if (upSpinning) return;
+      const v = Number(document.getElementById("up-pct-input").value);
+      if (!Number.isNaN(v) && v >= 1) {
+        upTargetIdx = -1;
+        upPct = Math.max(1, Math.min(90, Math.round(v)));
+        renderUpgradeUI();
+        drawUpgradeWheel(upPct, upAngle);
+      }
+    }
+
+    function onUpExtraInput() {
+      if (upSpinning) return;
+      const v = Number(document.getElementById("up-extra-input").value);
+      upExtra = (!Number.isNaN(v) && v > 0) ? roundCoins(v) : 0;
+      renderUpgradeUI();
+      drawUpgradeWheel(upPct, upAngle);
+    }
+
+    function pickUpInv(idx) {
+      if (upSpinning) return;
+      selectedInvIdx = selectedInvIdx === idx ? -1 : idx;
+      renderUpgradeUI();
+      drawUpgradeWheel(upPct, upAngle);
+    }
+
+    function pickUpTarget(idx) {
+      if (upSpinning) return;
+      upTargetIdx = upTargetIdx === idx ? -1 : idx;
+      renderUpgradeUI();
+      drawUpgradeWheel(upPct, upAngle);
+    }
+
+    function renderUpgradeUI() {
+      const stake = getUpStake();
+      if (upTargetIdx >= 0 && stake.total > 0) {
+        const tgt = UPGRADE_TARGETS[upTargetIdx];
+        upPct = Math.max(1, Math.min(90, Math.round((stake.total / tgt.p) * 92)));
+        document.getElementById("up-pct-input").value = upPct;
+      }
+      const target = getUpTarget();
+      document.getElementById("up-pct-label").textContent = upPct + "%";
+      document.getElementById("up-target-val").textContent = "Цель: " + target.p + " м.";
+      const itemLabel = selectedInvIdx >= 0 && inventory[selectedInvIdx] ? inventory[selectedInvIdx].n + " (" + stake.itemPrice + " м.)" : "без предмета";
+      document.getElementById("up-stake-info").textContent = "Вклад: " + itemLabel + " + " + stake.extra + " м. = " + stake.total + " м.";
+      const runBtn = document.getElementById("btn-run-up");
+      runBtn.disabled = upSpinning || stake.total <= 0 || balance < stake.extra || (upTargetIdx >= 0 && target.p <= stake.total);
+
+      const invEl = document.getElementById("up-inv-list");
+      if (inventory.length === 0) {
+        invEl.innerHTML = '<div class="muted" style="text-align:center;">Инвентарь пуст — можно доплатить только монетами сверху</div>';
+      } else {
+        invEl.innerHTML = inventory.map(function (it, i) {
+          return '<div class="drop-row ' + (i === selectedInvIdx ? "picked" : "") + '" style="border-left-color:' + it.c + ';cursor:pointer;" onclick="pickUpInv(' + i + ')"><span><b>' + it.n + '</b></span><span>' + it.p + ' м.</span></div>';
+        }).join("");
+      }
+
+      document.getElementById("up-target-list").innerHTML = UPGRADE_TARGETS.map(function (t, i) {
+        return '<div class="drop-row ' + (i === upTargetIdx ? "picked" : "") + '" style="border-left-color:' + t.c + ';cursor:pointer;" onclick="pickUpTarget(' + i + ')"><span><b>' + t.n + '</b></span><span>' + t.p + ' м.</span></div>';
+      }).join("");
+    }
+
+    function drawUpgradeWheel(pct, angle) {
+      upCtx.clearRect(0, 0, 196, 196);
+      const cx = 98;
+      const cy = 98;
+      const rad = 82;
+      upCtx.lineWidth = 18;
+      upCtx.strokeStyle = "#26324d";
+      upCtx.beginPath();
+      upCtx.arc(cx, cy, rad, 0, Math.PI * 2);
+      upCtx.stroke();
+
+      const start = -Math.PI / 2;
+      const sweep = (pct / 100) * Math.PI * 2;
+      upCtx.strokeStyle = "#22c55e";
+      upCtx.beginPath();
+      upCtx.arc(cx, cy, rad, start, start + sweep);
+      upCtx.stroke();
+
+      const dotAngle = start + angle;
+      const dx = cx + Math.cos(dotAngle) * rad;
+      const dy = cy + Math.sin(dotAngle) * rad;
+      upCtx.fillStyle = "#facc15";
+      upCtx.beginPath();
+      upCtx.arc(dx, dy, 7, 0, Math.PI * 2);
+      upCtx.fill();
+    }
+
+    function runUpgrade() {
+      if (upSpinning) return;
+      const stake = getUpStake();
+      if (stake.total <= 0 || balance < stake.extra) return;
+      const target = getUpTarget();
+      if (upTargetIdx >= 0 && target.p <= stake.total) {
+        document.getElementById("up-out").textContent = "Цель должна быть дороже твоего вклада.";
+        return;
+      }
+
+      upSpinning = true;
+      document.getElementById("btn-run-up").disabled = true;
+      if (stake.extra > 0) balance = roundCoins(balance - stake.extra);
+      if (selectedInvIdx >= 0 && inventory[selectedInvIdx]) {
+        inventory.splice(selectedInvIdx, 1);
+        selectedInvIdx = -1;
+      }
+      saveInventory();
+      sync();
+
+      const roll = Math.random() * 100;
+      const win = roll < upPct;
+      const endFraction = roll / 100;
+      const finalAngle = Math.PI * 2 * 4 + endFraction * Math.PI * 2;
+      const startMs = performance.now();
+      const duration = 2200;
+      const out = document.getElementById("up-out");
+      out.textContent = "Крутим апгрейд...";
+
+      function tick(now) {
+        const p = Math.min(1, (now - startMs) / duration);
+        const eased = 1 - Math.pow(1 - p, 3);
+        upAngle = finalAngle * eased;
+        drawUpgradeWheel(upPct, upAngle);
+        if (p < 1) {
+          requestAnimationFrame(tick);
+        } else {
+          upSpinning = false;
+          if (win) {
+            inventory.unshift({ n: target.n, p: target.p, c: target.c });
+            trackBigWin(target.p);
+            saveInventory();
+            out.textContent = "Успех! Получен: " + target.n + " (" + target.p + " м.)";
+          } else {
+            out.textContent = "Не повезло в этот раз (" + roll.toFixed(1) + "% при шансе " + upPct + "%).";
+          }
+          renderUpgradeUI();
+        }
+      }
+      requestAnimationFrame(tick);
     }
 
     const MAX_ENERGY = 100;
@@ -231,30 +1004,15 @@
     let powerLvl = Number(localStorage.getItem("sim_power_lvl_v1") ?? 1);
     if (Number.isNaN(powerLvl)) powerLvl = 1;
     powerLvl = Math.max(1, Math.min(MAX_POWER_LVL, Math.floor(powerLvl)));
-
     let regenLvl = Number(localStorage.getItem("sim_regen_lvl_v1") ?? 1);
     if (Number.isNaN(regenLvl)) regenLvl = 1;
     regenLvl = Math.max(1, Math.min(MAX_REGEN_LVL, Math.floor(regenLvl)));
 
-    function clickGain() {
-      return roundCoins(powerLvl * 0.5);
-    }
-
-    function regenSec() {
-      return Math.max(10, 60 - (regenLvl - 1) * 10);
-    }
-
-    function regenMs() {
-      return regenSec() * 1000;
-    }
-
-    function powerCost() {
-      return Math.round(40 * Math.pow(1.65, powerLvl - 1));
-    }
-
-    function regenCost() {
-      return Math.round(60 * Math.pow(1.75, regenLvl - 1));
-    }
+    function clickGain() { return roundCoins(powerLvl * 0.5); }
+    function regenSec() { return Math.max(10, 60 - (regenLvl - 1) * 10); }
+    function regenMs() { return regenSec() * 1000; }
+    function powerCost() { return Math.round(40 * Math.pow(1.65, powerLvl - 1)); }
+    function regenCost() { return Math.round(60 * Math.pow(1.75, regenLvl - 1)); }
 
     function updateUpgradeButtons() {
       const gain = clickGain();
@@ -272,7 +1030,6 @@
         pBtn.textContent = cost + " м.";
         pBtn.disabled = balance < cost;
       }
-
       document.getElementById("up-regen-lvl").textContent = regenLvl;
       document.getElementById("up-regen-desc").textContent = "+1 энергия раз в " + rSec + " сек.";
       const rBtn = document.getElementById("btn-up-regen");
@@ -361,9 +1118,7 @@
         updateEnergyUI();
         return;
       }
-      if (energy === MAX_ENERGY) {
-        energyTs = Date.now();
-      }
+      if (energy === MAX_ENERGY) energyTs = Date.now();
       energy -= 1;
       saveEnergy();
       balance = roundCoins(balance + clickGain());
@@ -371,120 +1126,10 @@
       updateEnergyUI();
     }
 
-    setInterval(updateEnergyUI, 1000);
-
-    const CASES = [
-      {
-        name: "Бомж",
-        price: 30,
-        items: [
-          { n: "5 монет", p: 5, w: 75, c: "#64748b" },
-          { n: "Картонная коробка", p: 15, w: 20, c: "#38bdf8" },
-          { n: "Кошелёк", p: 100, w: 5, c: "#facc15" }
-        ]
-      },
-      {
-        name: "Продвинутый",
-        price: 100,
-        items: [
-          { n: "20 монет", p: 20, w: 62, c: "#64748b" },
-          { n: "Бургер", p: 30, w: 26, c: "#38bdf8" },
-          { n: "Кошелёк", p: 100, w: 9, c: "#a855f7" },
-          { n: "Телефон", p: 150, w: 3, c: "#facc15" }
-        ]
-      },
-      {
-        name: "Богач",
-        price: 500,
-        items: [
-          { n: "100 монет", p: 100, w: 56, c: "#64748b" },
-          { n: "Телефон", p: 150, w: 25, c: "#38bdf8" },
-          { n: "Ролекс часы", p: 300, w: 12, c: "#a855f7" },
-          { n: "Игровой ПК", p: 500, w: 5, c: "#ec4899" },
-          { n: "Джекпот", p: 1000, w: 2, c: "#facc15" }
-        ]
-      }
-    ];
-
-    let curCase = 0;
-    let spinning = false;
-    const WIN_INDEX = 28;
-    const SLOT_W = 90;
-
-    function rollItem(c) {
-      let r = Math.random() * 100;
-      for (const it of c.items) {
-        r -= it.w;
-        if (r <= 0) return it;
-      }
-      return c.items[0];
-    }
-
-    function fillReel(c, winner) {
-      const track = document.getElementById("reel-track");
-      track.style.transform = "translate3d(0px, 0px, 0px)";
-      const list = [];
-      for (let i = 0; i < 38; i++) {
-        list.push(i === WIN_INDEX && winner ? winner : rollItem(c));
-      }
-      track.innerHTML = list.map(function (it, idx) {
-        return '<div class="reel-item" id="reel-slot-' + idx + '" style="border-bottom-color:' + it.c + '"><b>' + it.n + '</b><span>' + it.p + ' м.</span></div>';
-      }).join("");
-    }
-
-    function selectCase(idx) {
-      if (spinning) return;
-      curCase = idx;
-      const c = CASES[idx];
-      document.getElementById("case-tabs").innerHTML = CASES.map(function (item, i) {
-        return '<button class="' + (i === idx ? "active" : "alt") + '" onclick="selectCase(' + i + ')">' + item.name + ' (' + item.price + ')</button>';
-      }).join("");
-      document.getElementById("case-title").textContent = "Кейс «" + c.name + "»";
-      document.getElementById("btn-open-case").textContent = "Открыть за " + c.price + " монет";
-      document.getElementById("drop-list").innerHTML = c.items.map(function (it) {
-        return '<div class="drop-row" style="border-left-color:' + it.c + '"><span><b>' + it.n + '</b> · ' + it.w + '%</span><span>' + it.p + ' монет</span></div>';
-      }).join("");
-      fillReel(c, null);
-    }
-
-    function openCase() {
-      const out = document.getElementById("case-out");
-      const c = CASES[curCase];
-      if (spinning) return;
-      if (balance < c.price) { out.textContent = "Не хватает монет — нажми бонус сверху."; return; }
-      spinning = true;
-      document.getElementById("btn-open-case").disabled = true;
-      balance = roundCoins(balance - c.price);
-      sync();
-      const winner = rollItem(c);
-      fillReel(c, winner);
-      const track = document.getElementById("reel-track");
-      const wrapW = track.parentElement.clientWidth || 320;
-      const jitter = Math.floor((Math.random() - 0.5) * 40);
-      const targetX = -(WIN_INDEX * SLOT_W + SLOT_W / 2 - wrapW / 2 + jitter);
-      const startTime = performance.now();
-      const duration = 2700;
-      out.textContent = "Крутим ленту...";
-
-      function animateReel(now) {
-        const p = Math.min(1, (now - startTime) / duration);
-        const eased = 1 - Math.pow(1 - p, 3);
-        const curX = targetX * eased;
-        track.style.transform = "translate3d(" + curX.toFixed(1) + "px, 0px, 0px)";
-        if (p < 1) {
-          requestAnimationFrame(animateReel);
-        } else {
-          const winEl = document.getElementById("reel-slot-" + WIN_INDEX);
-          if (winEl) winEl.classList.add("win");
-          inventory.unshift({ n: winner.n, p: winner.p, c: winner.c });
-          saveInventory();
-          spinning = false;
-          document.getElementById("btn-open-case").disabled = false;
-          out.textContent = "Выпало: " + winner.n + " (" + winner.p + " м.) — добавлено в Инвентарь!";
-        }
-      }
-      requestAnimationFrame(animateReel);
-    }
+    setInterval(function () {
+      updateEnergyUI();
+      updateDailyBonusUI();
+    }, 1000);
 
     const ADD_STEPS = [10, 50, 100, 500, 1000];
     const PLINKO_ROWS = 7;
@@ -617,6 +1262,7 @@
           if (b.step >= PLINKO_ROWS) {
             const win = roundCoins(b.bet * b.mult);
             balance = roundCoins(balance + win);
+            trackBigWin(win);
             sync();
             const tag = (b.slot === 0 || b.slot === 7) ? "🌋 Кратер " : "";
             document.getElementById("plinko-out").textContent = tag + "ставка " + b.bet + " · x" + b.mult + " -> +" + win + " монет";
@@ -846,6 +1492,7 @@
       rocketState = "win";
       const win = roundCoins(activeRocketBet * rocketMult);
       balance = roundCoins(balance + win);
+      trackBigWin(win);
       sync();
       document.getElementById("btn-start").disabled = false;
       document.getElementById("btn-take").disabled = true;
@@ -853,13 +1500,17 @@
       drawRocket(rocketMult, rocketState);
     }
 
-    selectCase(0);
+    renderCaseCards();
     renderPlinkoControls();
     renderRocketControls();
     renderInventory();
+    renderUpgradeUI();
+    drawUpgradeWheel(upPct, 0);
     drawPlinko();
     drawRocket(1, "idle");
+    saveRefState();
     updateEnergyUI();
+    updateDailyBonusUI();
     sync();
   </script>
 </body>
