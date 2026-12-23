@@ -1,1 +1,27 @@
+      timer = setInterval(() => {
+        mult = +(mult + 0.06).toFixed(2);
+        document.getElementById("mult").textContent = "x" + mult.toFixed(2);
+        if (mult >= crash) {
+          clearInterval(timer); timer = null;
+          document.getElementById("btn-start").disabled = false;
+          document.getElementById("btn-take").disabled = true;
+          out.textContent = `Бум на x${crash.toFixed(2)}!`;
+        }
+      }, 100);
+    }
 
+    function takeRocket() {
+      if (!timer) return;
+      clearInterval(timer); timer = null;
+      const win = Math.round(100 * mult);
+      balance += win;
+      sync();
+      document.getElementById("btn-start").disabled = false;
+      document.getElementById("btn-take").disabled = true;
+      document.getElementById("rocket-out").textContent = `Забрал на x${mult.toFixed(2)} (+${win} монет)!`;
+    }
+
+    sync();
+  </script>
+</body>
+</html>
