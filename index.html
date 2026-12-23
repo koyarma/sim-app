@@ -96,8 +96,8 @@
     .bar-wrap { width: 100%; height: 12px; background: #0f1420; border-radius: 999px; overflow: hidden; margin: 8px 0; border: 1px solid #2b3550; }
     .bar-fill { height: 100%; background: #22c55e; width: 100%; transition: width 0.15s; }
     canvas { background: #0c111d; border-radius: 14px; display: block; margin: 8px auto; border: 1px solid #2b3550; }
-    .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: #121826; border-top: 1px solid #27324b; display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; padding: 6px 4px; }
-    .bottom-nav button { padding: 7px 2px; font-size: 10px; border-radius: 9px; background: transparent; color: #94a3b8; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: #121826; border-top: 1px solid #27324b; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 6px 5px; }
+    .bottom-nav button { padding: 7px 2px; font-size: 11px; border-radius: 9px; background: transparent; color: #94a3b8; display: flex; flex-direction: column; align-items: center; gap: 2px; }
     .bottom-nav button.active { background: #1e2a45; color: #ffffff; outline: 1px solid #60a5fa; }
     .modal-bg { position: fixed; inset: 0; z-index: 40; background: rgba(6, 9, 16, 0.82); display: flex; align-items: center; justify-content: center; padding: 12px; }
     .modal-bg[hidden] { display: none; }
@@ -108,6 +108,27 @@
     .profile-drawer.open { transform: translateX(0); }
     .drawer-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 10px 0; }
     .drawer-tabs button { padding: 7px 3px; font-size: 11px; }
+    .advent-strip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; margin-top: 8px; font-size: 11.5px; border-radius: 10px; background: linear-gradient(90deg, #b91c1c, #15803d); border: 1px solid #facc15; }
+    .gift-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
+    .gift-box {
+      position: relative; aspect-ratio: 1 / 1; border-radius: 12px; border: 2px solid #facc15;
+      background:
+        linear-gradient(90deg, transparent 43%, #facc15 43%, #facc15 57%, transparent 57%),
+        linear-gradient(0deg, transparent 43%, #facc15 43%, #facc15 57%, transparent 57%),
+        linear-gradient(135deg, #dc2626, #991b1b);
+      color: #fff; font-size: 18px; font-weight: 900; display: flex; align-items: center; justify-content: center; padding: 0;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.75);
+    }
+    .gift-box.done {
+      background:
+        linear-gradient(90deg, transparent 43%, #bbf7d0 43%, #bbf7d0 57%, transparent 57%),
+        linear-gradient(0deg, transparent 43%, #bbf7d0 43%, #bbf7d0 57%, transparent 57%),
+        linear-gradient(135deg, #16a34a, #166534);
+      border-color: #86efac;
+    }
+    .gift-box.locked { opacity: 0.55; }
+    .advent-detail { position: relative; background: #101726; border: 1px solid #38bdf8; border-radius: 14px; padding: 12px; margin-top: 8px; text-align: center; }
+    .advent-task-pill { margin: 8px 0; padding: 8px 10px; border-radius: 10px; background: #1e293b; border: 1px solid #facc15; font-weight: 700; font-size: 13px; }
     .up-wheel-wrap { position: relative; width: 196px; height: 196px; margin: 8px auto; }
     .up-pointer { position: absolute; top: -6px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 9px solid transparent; border-right: 9px solid transparent; border-top: 16px solid #facc15; z-index: 4; }
     .up-center { position: absolute; inset: 34px; border-radius: 50%; background: #111725; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px solid #2b3550; }
@@ -220,7 +241,7 @@
       </div>
     </div>
     <h4 id="clicker-title" style="margin:12px 0 4px;">Кликер (+0.5 монеты за клик)</h4>
-    <button class="click-btn snow-cap" id="btn-click" onclick="tapCoin()">
+    <button class="click-btn" id="btn-click" onclick="tapCoin()">
       <span id="click-gain">+0.5</span>
       <span style="font-size:12px;font-weight:600;">1 энергия</span>
     </button>
@@ -246,9 +267,12 @@
   </div>
 
   <div class="card" id="tab-advent" hidden>
-    <h3 style="margin:2px 0;">Адвент-календарь (25–31 декабря)</h3>
-    <p class="muted" id="advent-banner">7 дней до Нового года: выполни задание дня и забери подарок</p>
-    <div class="drop-list" id="advent-list"></div>
+    <div class="row" style="justify-content:space-between;">
+      <h3 style="margin:0;">📅 Адвент</h3>
+      <button class="alt" onclick="showTab('cases')">✕</button>
+    </div>
+    <div class="advent-detail" id="advent-detail" hidden></div>
+    <div class="gift-grid" id="advent-list"></div>
   </div>
 
   <div class="bottom-nav">
@@ -257,7 +281,6 @@
     <button id="nav-upgrade" onclick="showTab('upgrade')"><span>⚡</span><span>Апгрейд</span></button>
     <button id="nav-rocket" onclick="showTab('rocket')"><span>🚀</span><span>Ракетка</span></button>
     <button id="nav-bonuses" onclick="showTab('bonuses')"><span>🎁</span><span>Бонусы</span></button>
-    <button id="nav-advent" onclick="showTab('advent')"><span>🎄</span><span>Адвент</span></button>
   </div>
 
   <div class="modal-bg" id="case-modal" hidden>
@@ -341,7 +364,7 @@
           <button class="take" id="btn-drawer-daily" onclick="claimDailyBonus()">+30</button>
         </div>
       </div>
-      <button style="width:100%;margin-top:8px;" onclick="closeProfileDrawer();showTab('advent')">🎄 Адвент-календарь</button>
+      <button class="advent-strip" onclick="closeProfileDrawer();showTab('advent')">📅 Адвент-календарь</button>
       <button class="alt" style="width:100%;margin-top:6px;" onclick="closeProfileDrawer();showTab('bonuses')">Бонусы и кликер</button>
     </div>
   </aside>
@@ -588,14 +611,16 @@
     }
 
     const ADVENT_DAYS = [
-      { day: 25, title: "25 декабря · День 1", task: "Сделать 10 кликов", key: "clicks", goal: 10, rewardCoins: 40, rewardText: "+40 м." },
-      { day: 26, title: "26 декабря · День 2", task: "Открыть 1 кейс", key: "cases", goal: 1, rewardCoins: 55, rewardText: "+55 м." },
-      { day: 27, title: "27 декабря · День 3", task: "Бросить 3 шарика в Плинко", key: "plinko", goal: 3, rewardCoins: 70, rewardText: "+70 м." },
-      { day: 28, title: "28 декабря · День 4", task: "Запустить Ракетку 2 раза", key: "rocket", goal: 2, rewardCoins: 90, rewardText: "+90 м." },
-      { day: 29, title: "29 декабря · День 5", task: "Сделать 1 апгрейд", key: "upgrades", goal: 1, rewardCoins: 110, rewardText: "+110 м." },
-      { day: 30, title: "30 декабря · День 6", task: "Открыть 3 кейса", key: "cases", goal: 3, rewardCoins: 150, rewardText: "+150 м." },
-      { day: 31, title: "31 декабря · Финал", task: "Сделать 25 кликов", key: "clicks", goal: 25, rewardCase: true, rewardText: "Кейс за стрик" }
+      { idx: 1, day: 25, task: "Сделать 40 кликов", key: "clicks", goal: 40, rewardCoins: 40, rewardText: "+40 м." },
+      { idx: 2, day: 26, task: "Открыть 3 кейса", key: "cases", goal: 3, rewardCoins: 55, rewardText: "+55 м." },
+      { idx: 3, day: 27, task: "Бросить 8 шариков в Плинко", key: "plinko", goal: 8, rewardCoins: 70, rewardText: "+70 м." },
+      { idx: 4, day: 28, task: "Запустить Ракетку 6 раз", key: "rocket", goal: 6, rewardCoins: 90, rewardText: "+90 м." },
+      { idx: 5, day: 29, task: "Сделать 3 апгрейда", key: "upgrades", goal: 3, rewardCoins: 110, rewardText: "+110 м." },
+      { idx: 6, day: 30, task: "Открыть 8 кейсов", key: "cases", goal: 8, rewardCoins: 150, rewardText: "+150 м." },
+      { idx: 7, day: 31, task: "Сделать 100 кликов", key: "clicks", goal: 100, rewardCase: true, rewardText: "Кейс за стрик" }
     ];
+
+    let selectedAdventDay = null;
 
     function getClaimedAdvent() {
       try {
@@ -604,37 +629,55 @@
       } catch (e) { return []; }
     }
 
+    function openAdventBox(dayNum) {
+      selectedAdventDay = dayNum;
+      renderAdvent();
+    }
+
+    function closeAdventBox() {
+      selectedAdventDay = null;
+      renderAdvent();
+    }
+
     function renderAdvent() {
       const box = document.getElementById("advent-list");
-      if (!box) return;
+      const detail = document.getElementById("advent-detail");
+      if (!box || !detail) return;
       const now = new Date();
       const year = now.getFullYear();
-      const startMs = new Date(year, 11, 25, 0, 0, 0).getTime();
-      const banner = document.getElementById("advent-banner");
-      if (now.getTime() < startMs) {
-        const left = startMs - now.getTime();
-        const hrs = Math.floor(left / 3600000);
-        const mins = Math.ceil((left % 3600000) / 60000);
-        banner.textContent = "Первое окошко (25 декабря) откроется через " + hrs + " ч. " + mins + " мин.";
-      } else {
-        banner.textContent = "Выполни задание дня и забери новогодний подарок";
-      }
       const claimed = getClaimedAdvent();
+
       box.innerHTML = ADVENT_DAYS.map(function (d) {
-        const unlockMs = new Date(year, 11, d.day, 0, 0, 0).getTime();
-        const unlocked = now.getTime() >= unlockMs;
+        const unlocked = now.getTime() >= new Date(year, 11, d.day, 0, 0, 0).getTime();
         const done = claimed.includes(d.day);
-        const cur = Math.min(d.goal, Number(stats[d.key] || 0));
-        const ready = unlocked && !done && cur >= d.goal;
-        let btnHtml = '<button class="alt" disabled>Закрыто</button>';
-        if (done) btnHtml = '<button class="alt" disabled>Забрано</button>';
-        else if (ready) btnHtml = '<button class="take snow-cap" onclick="claimAdvent(' + d.day + ')">' + d.rewardText + '</button>';
-        else if (unlocked) btnHtml = '<button class="alt" disabled>' + cur + '/' + d.goal + '</button>';
-        return '<div class="drop-row" style="border-left-color:' + (done ? "#22c55e" : (unlocked ? "#38bdf8" : "#64748b")) + ';">' +
-          '<div><b>' + d.title + '</b><br><span class="muted">' + d.task + ' (' + cur + '/' + d.goal + ') · ' + d.rewardText + '</span></div>' +
-          btnHtml +
-        '</div>';
+        const cls = "gift-box" + (done ? " done" : (!unlocked ? " locked" : ""));
+        return '<button class="' + cls + '" onclick="openAdventBox(' + d.day + ')">' + d.idx + '</button>';
       }).join("");
+
+      const entry = ADVENT_DAYS.find(function (d) { return d.day === selectedAdventDay; });
+      if (!entry) {
+        detail.hidden = true;
+        detail.innerHTML = "";
+        return;
+      }
+
+      const unlocked = now.getTime() >= new Date(year, 11, entry.day, 0, 0, 0).getTime();
+      const done = claimed.includes(entry.day);
+      const cur = Math.min(entry.goal, Number(stats[entry.key] || 0));
+      const ready = unlocked && !done && cur >= entry.goal;
+
+      let actionBtn = '<button class="alt" disabled>Откроется ' + entry.day + ' дек.</button>';
+      if (done) actionBtn = '<button class="alt" disabled>Забрано</button>';
+      else if (ready) actionBtn = '<button class="take" onclick="claimAdvent(' + entry.day + ')">Забрать</button>';
+      else if (unlocked) actionBtn = '<button class="alt" disabled>' + cur + ' / ' + entry.goal + '</button>';
+
+      detail.hidden = false;
+      detail.innerHTML =
+        '<button class="alt" style="position:absolute;top:8px;right:8px;padding:4px 8px;" onclick="closeAdventBox()">✕</button>' +
+        '<div style="font-size:17px;font-weight:800;">День ' + entry.idx + '</div>' +
+        '<div style="font-size:14px;color:#facc15;font-weight:700;margin-top:4px;">Награда: ' + entry.rewardText + '</div>' +
+        '<div class="advent-task-pill">' + entry.task + ' (' + cur + '/' + entry.goal + ')</div>' +
+        actionBtn;
     }
 
     function claimAdvent(dayNum) {
@@ -751,7 +794,7 @@
       for (const id of ["cases", "plinko", "upgrade", "rocket", "bonuses", "advent"]) {
         document.getElementById("tab-" + id).hidden = id !== name;
         const b = document.getElementById("nav-" + id);
-        b.className = id === name ? "active" : "";
+        if (b) b.className = id === name ? "active" : "";
       }
       if (name === "rocket") drawRocket(rocketMult, rocketState);
       if (name === "bonuses") { saveRefState(); updateEnergyUI(); updateDailyBonusUI(); }
