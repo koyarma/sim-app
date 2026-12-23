@@ -7,7 +7,7 @@
   <script src="https://telegram.org"></script>
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, sans-serif; background: #0d111a; color: #f4f6ff; padding: 12px 12px 84px; text-align: center; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: radial-gradient(circle at 20% 0%, #172a4a 0%, #0d111a 55%); color: #f4f6ff; padding: 12px 12px 84px; text-align: center; }
     .topbar { max-width: 420px; margin: 0 auto 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #171e2e; border-radius: 14px; padding: 10px 12px; border: 1px solid #26314a; }
     .bal-box { text-align: left; }
     .bal-val { font-size: 20px; font-weight: 800; }
@@ -18,13 +18,19 @@
     button.active { background: #2563eb; outline: 2px solid #93c5fd; }
     button.take { background: #16a34a; }
     button:disabled { opacity: 0.45; }
+    .snow-cap, #btn-open-multi, #btn-drop, #btn-start, #btn-run-up, #btn-streak { position: relative; overflow: visible; }
+    .snow-cap::before, #btn-open-multi::before, #btn-drop::before, #btn-start::before, #btn-run-up::before, #btn-streak::before {
+      content: ""; position: absolute; top: -5px; left: 6px; right: 6px; height: 8px;
+      border-radius: 999px 999px 6px 6px;
+      background: linear-gradient(180deg, #ffffff 0%, #dbeafe 78%, rgba(191, 219, 254, 0) 100%);
+      box-shadow: 0 2px 5px rgba(255, 255, 255, 0.35); pointer-events: none;
+    }
     input.bet-input { width: 104px; background: #0f1420; color: #f4f6ff; border: 1px solid #334155; border-radius: 10px; padding: 8px 9px; font-size: 13px; font-weight: 700; text-align: center; }
     input.ref-input { width: 100%; background: #0f1420; color: #cbd5e1; border: 1px solid #334155; border-radius: 10px; padding: 7px 9px; font-size: 11.5px; }
     .big { font-size: 28px; font-weight: 800; margin: 6px 0; }
     .muted { color: #96a2c2; font-size: 12.5px; margin: 4px 0; }
     .case-list { display: grid; gap: 8px; margin-top: 8px; }
     .case-card { display: flex; align-items: center; gap: 12px; background: #111725; border: 1px solid #293550; border-radius: 14px; padding: 10px; text-align: left; cursor: pointer; }
-    .case-card:active { transform: scale(0.99); }
     .case-square { width: 58px; height: 58px; border-radius: 12px; flex: 0 0 58px; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 800; }
     .case-info { flex: 1; }
     .case-name { font-size: 16px; font-weight: 800; }
@@ -39,12 +45,11 @@
     .drop-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; background: #111725; padding: 8px 9px; border-radius: 10px; font-size: 12px; border-left: 4px solid #64748b; }
     .drop-row.picked { outline: 2px solid #facc15; background: #1d2740; }
     .click-btn { width: 140px; height: 140px; border-radius: 50%; font-size: 20px; background: radial-gradient(circle at 30% 30%, #facc15, #d97706); color: #111827; box-shadow: 0 8px 24px rgba(245, 158, 11, 0.35); margin: 10px auto; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-    .click-btn:active { transform: scale(0.95); }
     .bar-wrap { width: 100%; height: 12px; background: #0f1420; border-radius: 999px; overflow: hidden; margin: 8px 0; border: 1px solid #2b3550; }
     .bar-fill { height: 100%; background: #22c55e; width: 100%; transition: width 0.15s; }
     canvas { background: #0c111d; border-radius: 14px; display: block; margin: 8px auto; border: 1px solid #2b3550; }
-    .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: #121826; border-top: 1px solid #27324b; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 6px 5px; }
-    .bottom-nav button { padding: 7px 2px; font-size: 11px; border-radius: 9px; background: transparent; color: #94a3b8; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: #121826; border-top: 1px solid #27324b; display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; padding: 6px 4px; }
+    .bottom-nav button { padding: 7px 2px; font-size: 10px; border-radius: 9px; background: transparent; color: #94a3b8; display: flex; flex-direction: column; align-items: center; gap: 2px; }
     .bottom-nav button.active { background: #1e2a45; color: #ffffff; outline: 1px solid #60a5fa; }
     .modal-bg { position: fixed; inset: 0; z-index: 40; background: rgba(6, 9, 16, 0.82); display: flex; align-items: center; justify-content: center; padding: 12px; }
     .modal-bg[hidden] { display: none; }
@@ -67,7 +72,7 @@
       <div class="muted" style="margin:0;">Баланс</div>
       <div class="bal-val"><span id="bal">50</span> м.</div>
     </div>
-    <button class="alt" onclick="openProfileDrawer('inv')">Профиль<br><span style="font-size:10px;color:#93c5fd;">ID <span id="top-uid">0</span></span></button>
+    <button class="alt snow-cap" onclick="openProfileDrawer('inv')">Профиль<br><span style="font-size:10px;color:#93c5fd;">ID <span id="top-uid">0</span></span></button>
   </div>
 
   <div class="card" id="tab-cases">
@@ -140,7 +145,7 @@
   <div class="card" id="tab-bonuses" hidden>
     <h3 style="margin:2px 0;">Бонусы и кликер</h3>
     <div class="case-list">
-      <div class="case-card" onclick="openRefCaseModal()">
+      <div class="case-card snow-cap" onclick="openRefCaseModal()">
         <div class="case-square" style="background:linear-gradient(135deg,#0ea5e9,#1d4ed8);">🎁</div>
         <div class="case-info">
           <div class="case-name">Реферальный кейс</div>
@@ -148,25 +153,26 @@
         </div>
         <button class="take" id="btn-open-ref-card">Открыть</button>
       </div>
+      <div class="case-card snow-cap" onclick="openStreakCaseModal()">
+        <div class="case-square" style="background:linear-gradient(135deg,#f59e0b,#b45309);">🔥</div>
+        <div class="case-info">
+          <div class="case-name">Кейс за стрик</div>
+          <div class="case-price">Доступно: <span id="bonus-streak-cases">0</span> шт. (за 7-й день)</div>
+        </div>
+        <button class="take" id="btn-open-streak-card">Открыть</button>
+      </div>
     </div>
     <div class="drop-list">
-      <div class="drop-row" style="border-left-color:#22c55e;">
+      <div class="drop-row" style="border-left-color:#f59e0b;">
         <div>
-          <b>Ежедневный бонус</b><br>
-          <span class="muted" id="daily-status">+100 монет раз в 24 часа</span>
+          <b>Стрик входа · День <span id="streak-day-num">1</span></b><br>
+          <span class="muted" id="daily-status">Награда: 30 монет</span>
         </div>
-        <button class="take" id="btn-daily" onclick="claimDailyBonus()">+100 м.</button>
-      </div>
-      <div class="drop-row" style="border-left-color:#38bdf8;">
-        <div>
-          <b>Тестовый бонус</b><br>
-          <span class="muted">Мгновенное пополнение баланса</span>
-        </div>
-        <button class="alt" onclick="addCoins(500)">+500 м.</button>
+        <button class="take" id="btn-streak" onclick="claimDailyBonus()">+30 м.</button>
       </div>
     </div>
     <h4 id="clicker-title" style="margin:12px 0 4px;">Кликер (+0.5 монеты за клик)</h4>
-    <button class="click-btn" id="btn-click" onclick="tapCoin()">
+    <button class="click-btn snow-cap" id="btn-click" onclick="tapCoin()">
       <span id="click-gain">+0.5</span>
       <span style="font-size:12px;font-weight:600;">1 энергия</span>
     </button>
@@ -191,12 +197,19 @@
     </div>
   </div>
 
+  <div class="card" id="tab-advent" hidden>
+    <h3 style="margin:2px 0;">Адвент-календарь (25–31 декабря)</h3>
+    <p class="muted" id="advent-banner">7 дней до Нового года: выполни задание дня и забери подарок</p>
+    <div class="drop-list" id="advent-list"></div>
+  </div>
+
   <div class="bottom-nav">
     <button id="nav-cases" class="active" onclick="showTab('cases')"><span>📦</span><span>Кейсы</span></button>
     <button id="nav-plinko" onclick="showTab('plinko')"><span>⚪</span><span>Плинко</span></button>
     <button id="nav-upgrade" onclick="showTab('upgrade')"><span>⚡</span><span>Апгрейд</span></button>
     <button id="nav-rocket" onclick="showTab('rocket')"><span>🚀</span><span>Ракетка</span></button>
     <button id="nav-bonuses" onclick="showTab('bonuses')"><span>🎁</span><span>Бонусы</span></button>
+    <button id="nav-advent" onclick="showTab('advent')"><span>🎄</span><span>Адвент</span></button>
   </div>
 
   <div class="modal-bg" id="case-modal" hidden>
@@ -272,22 +285,16 @@
           </div>
           <button class="take" onclick="closeProfileDrawer();showTab('bonuses');openRefCaseModal()">Кейс</button>
         </div>
-        <div class="drop-row" style="border-left-color:#22c55e;">
+        <div class="drop-row" style="border-left-color:#f59e0b;">
           <div>
-            <b>Ежедневный</b><br>
-            <span class="muted" id="drawer-daily-status">+100 м. / 24ч</span>
+            <b>Стрик дня</b><br>
+            <span class="muted" id="drawer-daily-status">+30 м.</span>
           </div>
-          <button class="take" id="btn-drawer-daily" onclick="claimDailyBonus()">+100</button>
-        </div>
-        <div class="drop-row" style="border-left-color:#38bdf8;">
-          <div>
-            <b>Бонус</b><br>
-            <span class="muted">На тест игр</span>
-          </div>
-          <button class="alt" onclick="addCoins(500)">+500</button>
+          <button class="take" id="btn-drawer-daily" onclick="claimDailyBonus()">+30</button>
         </div>
       </div>
-      <button style="width:100%;margin-top:8px;" onclick="closeProfileDrawer();showTab('bonuses')">Открыть бонусы и кликер</button>
+      <button style="width:100%;margin-top:8px;" onclick="closeProfileDrawer();showTab('advent')">🎄 Адвент-календарь</button>
+      <button class="alt" style="width:100%;margin-top:6px;" onclick="closeProfileDrawer();showTab('bonuses')">Бонусы и кликер</button>
     </div>
   </aside>
 
@@ -295,9 +302,7 @@
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
 
-    function roundCoins(n) {
-      return Math.round(n * 10) / 10;
-    }
+    function roundCoins(n) { return Math.round(n * 10) / 10; }
 
     function getOrCreateUid() {
       const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
@@ -325,6 +330,18 @@
     let refEarned = Number(localStorage.getItem("sim_ref_earned_v1") ?? 0);
     if (Number.isNaN(refEarned) || refEarned < 0) refEarned = 0;
 
+    let stats = { clicks: 0, cases: 0, plinko: 0, rocket: 0, upgrades: 0 };
+    try {
+      const savedStats = JSON.parse(localStorage.getItem("sim_stats_v1") || "null");
+      if (savedStats && typeof savedStats === "object") stats = Object.assign(stats, savedStats);
+    } catch (e) {}
+
+    function bumpStat(key, delta) {
+      stats[key] = Number(stats[key] || 0) + (delta || 1);
+      localStorage.setItem("sim_stats_v1", JSON.stringify(stats));
+      renderAdvent();
+    }
+
     function saveRefState() {
       localStorage.setItem("sim_ref_cases_v1", refCases);
       localStorage.setItem("sim_ref_earned_v1", roundCoins(refEarned));
@@ -341,9 +358,7 @@
 
     function claimReferral(rawCode) {
       const code = normalizeRefCode(rawCode);
-      if (!code || code === MY_REF_CODE || localStorage.getItem("sim_ref_used_v2")) {
-        return false;
-      }
+      if (!code || code === MY_REF_CODE || localStorage.getItem("sim_ref_used_v2")) return false;
       localStorage.setItem("sim_ref_used_v2", code);
       refCases += 1;
       saveRefState();
@@ -353,8 +368,7 @@
     function trackBigWin(winAmount) {
       const amount = Number(winAmount || 0);
       if (amount >= 500 && localStorage.getItem("sim_ref_used_v2")) {
-        const bonus5 = roundCoins(amount * 0.05);
-        refEarned = roundCoins(refEarned + bonus5);
+        refEarned = roundCoins(refEarned + roundCoins(amount * 0.05));
         saveRefState();
       }
     }
@@ -366,8 +380,7 @@
     })();
 
     function getRefUrl() {
-      const base = window.location.origin + window.location.pathname;
-      return base + "?ref=" + encodeURIComponent(MY_REF_CODE);
+      return window.location.origin + window.location.pathname + "?ref=" + encodeURIComponent(MY_REF_CODE);
     }
 
     function refreshDrawerData() {
@@ -440,45 +453,161 @@
       const url = getRefUrl();
       const text = "Заходи по моей ссылке и введи код " + MY_REF_CODE + " — получишь бесплатный Реферальный кейс!";
       const shareUrl = "https://t.me" + encodeURIComponent(url) + "&text=" + encodeURIComponent(text);
-      if (tg && tg.openTelegramLink) {
-        tg.openTelegramLink(shareUrl);
-      } else {
-        window.open(shareUrl, "_blank");
-      }
+      if (tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl);
+      else window.open(shareUrl, "_blank");
     }
 
+    const STREAK_REWARDS = [30, 40, 50, 60, 80, 100, "case"];
+    const STREAK_CASE = {
+      name: "Кейс за стрик",
+      icon: "🔥",
+      bg: "linear-gradient(135deg, #f59e0b, #b45309)",
+      price: 0,
+      isStreak: true,
+      items: [
+        { n: "Счастливая скрепка", p: 20, w: 40, c: "#64748b" },
+        { n: "Тёплая кружка", p: 40, w: 30, c: "#38bdf8" },
+        { n: "Фонарик-брелок", p: 60, w: 20, c: "#a855f7" },
+        { n: "Золотой билет", p: 80, w: 10, c: "#facc15" }
+      ]
+    };
+
     const DAILY_MS = 86400000;
-    let lastDailyTs = Number(localStorage.getItem("sim_daily_ts_v1") ?? 0);
+    let lastDailyTs = Number(localStorage.getItem("sim_daily_ts_v2") ?? 0);
     if (Number.isNaN(lastDailyTs)) lastDailyTs = 0;
 
+    let streakCount = Number(localStorage.getItem("sim_streak_count_v1") ?? 0);
+    if (Number.isNaN(streakCount) || streakCount < 0) streakCount = 0;
+
+    let streakCases = Number(localStorage.getItem("sim_streak_cases_v1") ?? 0);
+    if (Number.isNaN(streakCases) || streakCases < 0) streakCases = 0;
+
+    function nextStreakDay() {
+      if (lastDailyTs > 0 && Date.now() - lastDailyTs > DAILY_MS * 2) return 1;
+      return streakCount + 1;
+    }
+
+    function openStreakCaseModal() {
+      showCaseModalWith(STREAK_CASE);
+    }
+
     function updateDailyBonusUI() {
+      const day = nextStreakDay();
+      const reward = STREAK_REWARDS[(day - 1) % 7];
+      const rewardText = reward === "case" ? "Кейс за стрик" : (reward + " монет");
       const left = DAILY_MS - (Date.now() - lastDailyTs);
       const ready = left <= 0;
-      const b1 = document.getElementById("btn-daily");
-      const b2 = document.getElementById("btn-drawer-daily");
-      const s1 = document.getElementById("daily-status");
-      const s2 = document.getElementById("drawer-daily-status");
-      b1.disabled = !ready;
-      b2.disabled = !ready;
+
+      document.getElementById("bonus-streak-cases").textContent = streakCases;
+      document.getElementById("streak-day-num").textContent = day;
+
+      const btn = document.getElementById("btn-streak");
+      const status = document.getElementById("daily-status");
+      btn.disabled = !ready;
+      btn.textContent = reward === "case" ? "Кейс 🔥" : ("+" + reward + " м.");
       if (ready) {
-        s1.textContent = "Готов к получению (+100 монет)";
-        s2.textContent = "Готов (+100 м.)";
+        status.textContent = "Готово: " + rewardText;
       } else {
         const hrs = Math.floor(left / 3600000);
         const mins = Math.ceil((left % 3600000) / 60000);
-        const text = "Через " + hrs + " ч. " + mins + " мин.";
-        s1.textContent = text;
-        s2.textContent = text;
+        status.textContent = "Через " + hrs + " ч. " + mins + " мин. (" + rewardText + ")";
+      }
+
+      const dBtn = document.getElementById("btn-drawer-daily");
+      const dStatus = document.getElementById("drawer-daily-status");
+      if (dBtn && dStatus) {
+        dBtn.disabled = !ready;
+        dBtn.textContent = reward === "case" ? "🔥" : ("+" + reward);
+        dStatus.textContent = ready ? ("День " + day + ": " + rewardText) : status.textContent;
       }
     }
 
     function claimDailyBonus() {
       if (Date.now() - lastDailyTs < DAILY_MS) return;
+      const day = nextStreakDay();
+      const reward = STREAK_REWARDS[(day - 1) % 7];
+      streakCount = day;
       lastDailyTs = Date.now();
-      localStorage.setItem("sim_daily_ts_v1", lastDailyTs);
-      balance = roundCoins(balance + 100);
+      localStorage.setItem("sim_streak_count_v1", streakCount);
+      localStorage.setItem("sim_daily_ts_v2", lastDailyTs);
+      if (reward === "case") {
+        streakCases += 1;
+        localStorage.setItem("sim_streak_cases_v1", streakCases);
+      } else {
+        balance = roundCoins(balance + reward);
+      }
       sync();
       updateDailyBonusUI();
+    }
+
+    const ADVENT_DAYS = [
+      { day: 25, title: "25 декабря · День 1", task: "Сделать 10 кликов", key: "clicks", goal: 10, rewardCoins: 40, rewardText: "+40 м." },
+      { day: 26, title: "26 декабря · День 2", task: "Открыть 1 кейс", key: "cases", goal: 1, rewardCoins: 55, rewardText: "+55 м." },
+      { day: 27, title: "27 декабря · День 3", task: "Бросить 3 шарика в Плинко", key: "plinko", goal: 3, rewardCoins: 70, rewardText: "+70 м." },
+      { day: 28, title: "28 декабря · День 4", task: "Запустить Ракетку 2 раза", key: "rocket", goal: 2, rewardCoins: 90, rewardText: "+90 м." },
+      { day: 29, title: "29 декабря · День 5", task: "Сделать 1 апгрейд", key: "upgrades", goal: 1, rewardCoins: 110, rewardText: "+110 м." },
+      { day: 30, title: "30 декабря · День 6", task: "Открыть 3 кейса", key: "cases", goal: 3, rewardCoins: 150, rewardText: "+150 м." },
+      { day: 31, title: "31 декабря · Финал", task: "Сделать 25 кликов", key: "clicks", goal: 25, rewardCase: true, rewardText: "Кейс за стрик" }
+    ];
+
+    function getClaimedAdvent() {
+      try {
+        const arr = JSON.parse(localStorage.getItem("sim_advent_claimed_v1") || "[]");
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+
+    function renderAdvent() {
+      const box = document.getElementById("advent-list");
+      if (!box) return;
+      const now = new Date();
+      const year = now.getFullYear();
+      const startMs = new Date(year, 11, 25, 0, 0, 0).getTime();
+      const banner = document.getElementById("advent-banner");
+      if (now.getTime() < startMs) {
+        const left = startMs - now.getTime();
+        const hrs = Math.floor(left / 3600000);
+        const mins = Math.ceil((left % 3600000) / 60000);
+        banner.textContent = "Первое окошко (25 декабря) откроется через " + hrs + " ч. " + mins + " мин.";
+      } else {
+        banner.textContent = "Выполни задание дня и забери новогодний подарок";
+      }
+      const claimed = getClaimedAdvent();
+      box.innerHTML = ADVENT_DAYS.map(function (d) {
+        const unlockMs = new Date(year, 11, d.day, 0, 0, 0).getTime();
+        const unlocked = now.getTime() >= unlockMs;
+        const done = claimed.includes(d.day);
+        const cur = Math.min(d.goal, Number(stats[d.key] || 0));
+        const ready = unlocked && !done && cur >= d.goal;
+        let btnHtml = '<button class="alt" disabled>Закрыто</button>';
+        if (done) btnHtml = '<button class="alt" disabled>Забрано</button>';
+        else if (ready) btnHtml = '<button class="take snow-cap" onclick="claimAdvent(' + d.day + ')">' + d.rewardText + '</button>';
+        else if (unlocked) btnHtml = '<button class="alt" disabled>' + cur + '/' + d.goal + '</button>';
+        return '<div class="drop-row" style="border-left-color:' + (done ? "#22c55e" : (unlocked ? "#38bdf8" : "#64748b")) + ';">' +
+          '<div><b>' + d.title + '</b><br><span class="muted">' + d.task + ' (' + cur + '/' + d.goal + ') · ' + d.rewardText + '</span></div>' +
+          btnHtml +
+        '</div>';
+      }).join("");
+    }
+
+    function claimAdvent(dayNum) {
+      const entry = ADVENT_DAYS.find(function (d) { return d.day === dayNum; });
+      if (!entry) return;
+      const now = new Date();
+      if (now.getTime() < new Date(now.getFullYear(), 11, dayNum, 0, 0, 0).getTime()) return;
+      const claimed = getClaimedAdvent();
+      if (claimed.includes(dayNum) || Number(stats[entry.key] || 0) < entry.goal) return;
+      claimed.push(dayNum);
+      localStorage.setItem("sim_advent_claimed_v1", JSON.stringify(claimed));
+      if (entry.rewardCase) {
+        streakCases += 1;
+        localStorage.setItem("sim_streak_cases_v1", streakCases);
+      } else {
+        balance = roundCoins(balance + entry.rewardCoins);
+      }
+      sync();
+      updateDailyBonusUI();
+      renderAdvent();
     }
 
     const balEl = document.getElementById("bal");
@@ -490,15 +619,12 @@
       updateUpgradeButtons();
       renderUpgradeUI();
     }
-    function addCoins(n) { balance = roundCoins(balance + n); sync(); }
 
     let inventory = [];
     try {
       const savedInv = JSON.parse(localStorage.getItem("sim_inv_v1") || "[]");
       if (Array.isArray(savedInv)) inventory = savedInv;
-    } catch (e) {
-      inventory = [];
-    }
+    } catch (e) { inventory = []; }
 
     let selectedInvIdx = -1;
 
@@ -575,29 +701,20 @@
     }
 
     function showTab(name) {
-      for (const id of ["cases", "plinko", "upgrade", "rocket", "bonuses"]) {
+      for (const id of ["cases", "plinko", "upgrade", "rocket", "bonuses", "advent"]) {
         document.getElementById("tab-" + id).hidden = id !== name;
         const b = document.getElementById("nav-" + id);
         b.className = id === name ? "active" : "";
       }
       if (name === "rocket") drawRocket(rocketMult, rocketState);
-      if (name === "bonuses") {
-        saveRefState();
-        updateEnergyUI();
-        updateDailyBonusUI();
-      }
-      if (name === "upgrade") {
-        renderUpgradeUI();
-        drawUpgradeWheel(upPct, upAngle);
-      }
+      if (name === "bonuses") { saveRefState(); updateEnergyUI(); updateDailyBonusUI(); }
+      if (name === "upgrade") { renderUpgradeUI(); drawUpgradeWheel(upPct, upAngle); }
+      if (name === "advent") renderAdvent();
     }
 
     const CASES = [
       {
-        name: "Бомж",
-        icon: "📦",
-        bg: "linear-gradient(135deg, #475569, #1e293b)",
-        price: 30,
+        name: "Бомж", icon: "📦", bg: "linear-gradient(135deg, #475569, #1e293b)", price: 30,
         items: [
           { n: "10 монет", p: 10, w: 42, c: "#64748b" },
           { n: "Картонная коробка", p: 25, w: 25, c: "#38bdf8" },
@@ -607,10 +724,7 @@
         ]
       },
       {
-        name: "Продвинутый",
-        icon: "📱",
-        bg: "linear-gradient(135deg, #7c3aed, #312e81)",
-        price: 100,
+        name: "Продвинутый", icon: "📱", bg: "linear-gradient(135deg, #7c3aed, #312e81)", price: 100,
         items: [
           { n: "50 монет", p: 50, w: 42, c: "#64748b" },
           { n: "Бургер", p: 85, w: 25, c: "#38bdf8" },
@@ -620,10 +734,7 @@
         ]
       },
       {
-        name: "Богач",
-        icon: "👑",
-        bg: "linear-gradient(135deg, #f59e0b, #b45309)",
-        price: 500,
+        name: "Богач", icon: "👑", bg: "linear-gradient(135deg, #f59e0b, #b45309)", price: 500,
         items: [
           { n: "250 монет", p: 250, w: 42, c: "#64748b" },
           { n: "Телефон", p: 250, w: 25, c: "#38bdf8" },
@@ -635,11 +746,7 @@
     ];
 
     const REF_CASE = {
-      name: "Реферальный",
-      icon: "🎁",
-      bg: "linear-gradient(135deg, #0ea5e9, #1d4ed8)",
-      price: 0,
-      isRef: true,
+      name: "Реферальный", icon: "🎁", bg: "linear-gradient(135deg, #0ea5e9, #1d4ed8)", price: 0, isRef: true,
       items: [
         { n: "Учебник", p: 25, w: 55, c: "#38bdf8" },
         { n: "Рюкзак школьника", p: 50, w: 30, c: "#a855f7" },
@@ -649,14 +756,10 @@
 
     function renderCaseCards() {
       document.getElementById("case-cards").innerHTML = CASES.map(function (c, i) {
-        return '<div class="case-card" onclick="openCaseModal(' + i + ')">' +
+        return '<div class="case-card snow-cap" onclick="openCaseModal(' + i + ')">' +
           '<div class="case-square" style="background:' + c.bg + ';">' + c.icon + '</div>' +
-          '<div class="case-info">' +
-            '<div class="case-name">' + c.name + '</div>' +
-            '<div class="case-price">' + c.price + ' монет</div>' +
-          '</div>' +
-          '<button class="alt">Открыть</button>' +
-        '</div>';
+          '<div class="case-info"><div class="case-name">' + c.name + '</div><div class="case-price">' + c.price + ' монет</div></div>' +
+          '<button class="alt">Открыть</button></div>';
       }).join("");
     }
 
@@ -698,24 +801,15 @@
       }).join("");
       document.getElementById("case-out").textContent = c.isRef
         ? ("Доступно бесплатных открытий: " + refCases + " шт.")
-        : "Выбери количество линий и нажми открыть";
+        : (c.isStreak ? ("Доступно кейсов за стрик: " + streakCases + " шт.") : "Выбери количество линий и нажми открыть");
       renderCaseQtyControls();
       buildReelRows(c, null);
       document.getElementById("case-modal").hidden = false;
     }
 
-    function openCaseModal(idx) {
-      showCaseModalWith(CASES[idx]);
-    }
-
-    function openRefCaseModal() {
-      showCaseModalWith(REF_CASE);
-    }
-
-    function closeCaseModal() {
-      if (spinning) return;
-      document.getElementById("case-modal").hidden = true;
-    }
+    function openCaseModal(idx) { showCaseModalWith(CASES[idx]); }
+    function openRefCaseModal() { showCaseModalWith(REF_CASE); }
+    function closeCaseModal() { if (!spinning) document.getElementById("case-modal").hidden = true; }
 
     function setCaseQty(q) {
       if (spinning) return;
@@ -726,17 +820,22 @@
 
     function renderCaseQtyControls() {
       const c = activeCaseObj;
+      const btn = document.getElementById("btn-open-multi");
       if (c.isRef) {
         document.getElementById("case-qty-row").innerHTML = '<button class="active">x1 (бонусный)</button>';
-        const btn = document.getElementById("btn-open-multi");
         btn.textContent = refCases > 0 ? "Открыть бесплатно (осталось " + refCases + ")" : "Введи код друга в Профиле";
         btn.disabled = refCases < 1;
+        return;
+      }
+      if (c.isStreak) {
+        document.getElementById("case-qty-row").innerHTML = '<button class="active">x1 (за стрик)</button>';
+        btn.textContent = streakCases > 0 ? "Открыть бесплатно (осталось " + streakCases + ")" : "Доступен на 7-й день стрика";
+        btn.disabled = streakCases < 1;
         return;
       }
       document.getElementById("case-qty-row").innerHTML = [1, 2, 3, 4, 5].map(function (q) {
         return '<button class="' + (q === caseQty ? "active" : "alt") + '" onclick="setCaseQty(' + q + ')">x' + q + '</button>';
       }).join("");
-      const btn = document.getElementById("btn-open-multi");
       btn.disabled = false;
       btn.textContent = "Открыть " + caseQty + " шт. за " + (c.price * caseQty) + " монет";
     }
@@ -746,44 +845,35 @@
       const c = activeCaseObj;
       const out = document.getElementById("case-out");
       if (c.isRef) {
-        if (refCases < 1) {
-          out.textContent = "Нет реферальных кейсов — введи код друга в Профиле.";
-          return;
-        }
+        if (refCases < 1) { out.textContent = "Нет реферальных кейсов — введи код друга в Профиле."; return; }
         refCases -= 1;
         saveRefState();
+      } else if (c.isStreak) {
+        if (streakCases < 1) { out.textContent = "Нет кейсов за стрик — заходи 7 дней подряд."; return; }
+        streakCases -= 1;
+        localStorage.setItem("sim_streak_cases_v1", streakCases);
+        document.getElementById("bonus-streak-cases").textContent = streakCases;
       } else {
         const totalCost = roundCoins(c.price * caseQty);
-        if (balance < totalCost) {
-          out.textContent = "Не хватает монет — нужно " + totalCost + " м.";
-          return;
-        }
+        if (balance < totalCost) { out.textContent = "Не хватает монет — нужно " + totalCost + " м."; return; }
         balance = roundCoins(balance - totalCost);
         sync();
       }
-
       spinning = true;
       document.getElementById("btn-open-multi").disabled = true;
       document.getElementById("btn-close-case").disabled = true;
-
       const winners = [];
-      for (let line = 0; line < caseQty; line++) {
-        winners.push(rollItem(c));
-      }
+      for (let line = 0; line < caseQty; line++) winners.push(rollItem(c));
       buildReelRows(c, winners);
-
       const targets = [];
       for (let line = 0; line < caseQty; line++) {
         const tr = document.getElementById("rt-" + line);
         const w = tr.parentElement.clientWidth || 320;
-        const jitter = Math.floor((Math.random() - 0.5) * 32);
-        targets.push(-(WIN_INDEX * SLOT_W + SLOT_W / 2 - w / 2 + jitter));
+        targets.push(-(WIN_INDEX * SLOT_W + SLOT_W / 2 - w / 2 + Math.floor((Math.random() - 0.5) * 32)));
       }
-
       const start = performance.now();
       const duration = 2600;
-      out.textContent = c.isRef ? "Крутим Реферальный кейс..." : ("Крутим " + caseQty + " линий...");
-
+      out.textContent = "Крутим...";
       function tick(now) {
         const p = Math.min(1, (now - start) / duration);
         const eased = 1 - Math.pow(1 - p, 3);
@@ -802,6 +892,7 @@
             inventory.unshift({ n: wItem.n, p: wItem.p, c: wItem.c });
             names.push(wItem.n + " (" + wItem.p + " м.)");
           }
+          bumpStat("cases", caseQty);
           saveInventory();
           spinning = false;
           document.getElementById("btn-close-case").disabled = false;
@@ -811,7 +902,6 @@
       }
       requestAnimationFrame(tick);
     }
-
     const UPGRADE_TARGETS = [
       { n: "Учебник", p: 25, c: "#38bdf8" },
       { n: "Рюкзак школьника", p: 50, c: "#a855f7" },
@@ -841,9 +931,7 @@
 
     function getUpTarget() {
       const stake = getUpStake();
-      if (upTargetIdx >= 0 && UPGRADE_TARGETS[upTargetIdx]) {
-        return UPGRADE_TARGETS[upTargetIdx];
-      }
+      if (upTargetIdx >= 0 && UPGRADE_TARGETS[upTargetIdx]) return UPGRADE_TARGETS[upTargetIdx];
       const price = Math.max(10, roundCoins(stake.total * (92 / Math.max(1, upPct))));
       return { n: "Награда " + price + " м.", p: price, c: "#facc15" };
     }
@@ -893,8 +981,7 @@
     function renderUpgradeUI() {
       const stake = getUpStake();
       if (upTargetIdx >= 0 && stake.total > 0) {
-        const tgt = UPGRADE_TARGETS[upTargetIdx];
-        upPct = Math.max(1, Math.min(90, Math.round((stake.total / tgt.p) * 92)));
+        upPct = Math.max(1, Math.min(90, Math.round((stake.total / UPGRADE_TARGETS[upTargetIdx].p) * 92)));
         document.getElementById("up-pct-input").value = upPct;
       }
       const target = getUpTarget();
@@ -902,18 +989,13 @@
       document.getElementById("up-target-val").textContent = "Цель: " + target.p + " м.";
       const itemLabel = selectedInvIdx >= 0 && inventory[selectedInvIdx] ? inventory[selectedInvIdx].n + " (" + stake.itemPrice + " м.)" : "без предмета";
       document.getElementById("up-stake-info").textContent = "Вклад: " + itemLabel + " + " + stake.extra + " м. = " + stake.total + " м.";
-      const runBtn = document.getElementById("btn-run-up");
-      runBtn.disabled = upSpinning || stake.total <= 0 || balance < stake.extra || (upTargetIdx >= 0 && target.p <= stake.total);
-
+      document.getElementById("btn-run-up").disabled = upSpinning || stake.total <= 0 || balance < stake.extra || (upTargetIdx >= 0 && target.p <= stake.total);
       const invEl = document.getElementById("up-inv-list");
-      if (inventory.length === 0) {
-        invEl.innerHTML = '<div class="muted" style="text-align:center;">Инвентарь пуст — можно доплатить только монетами сверху</div>';
-      } else {
-        invEl.innerHTML = inventory.map(function (it, i) {
-          return '<div class="drop-row ' + (i === selectedInvIdx ? "picked" : "") + '" style="border-left-color:' + it.c + ';cursor:pointer;" onclick="pickUpInv(' + i + ')"><span><b>' + it.n + '</b></span><span>' + it.p + ' м.</span></div>';
-        }).join("");
-      }
-
+      invEl.innerHTML = inventory.length === 0
+        ? '<div class="muted" style="text-align:center;">Инвентарь пуст — можно доплатить только монетами сверху</div>'
+        : inventory.map(function (it, i) {
+            return '<div class="drop-row ' + (i === selectedInvIdx ? "picked" : "") + '" style="border-left-color:' + it.c + ';cursor:pointer;" onclick="pickUpInv(' + i + ')"><span><b>' + it.n + '</b></span><span>' + it.p + ' м.</span></div>';
+          }).join("");
       document.getElementById("up-target-list").innerHTML = UPGRADE_TARGETS.map(function (t, i) {
         return '<div class="drop-row ' + (i === upTargetIdx ? "picked" : "") + '" style="border-left-color:' + t.c + ';cursor:pointer;" onclick="pickUpTarget(' + i + ')"><span><b>' + t.n + '</b></span><span>' + t.p + ' м.</span></div>';
       }).join("");
@@ -921,28 +1003,20 @@
 
     function drawUpgradeWheel(pct, angle) {
       upCtx.clearRect(0, 0, 196, 196);
-      const cx = 98;
-      const cy = 98;
-      const rad = 82;
       upCtx.lineWidth = 18;
       upCtx.strokeStyle = "#26324d";
       upCtx.beginPath();
-      upCtx.arc(cx, cy, rad, 0, Math.PI * 2);
+      upCtx.arc(98, 98, 82, 0, Math.PI * 2);
       upCtx.stroke();
-
       const start = -Math.PI / 2;
-      const sweep = (pct / 100) * Math.PI * 2;
       upCtx.strokeStyle = "#22c55e";
       upCtx.beginPath();
-      upCtx.arc(cx, cy, rad, start, start + sweep);
+      upCtx.arc(98, 98, 82, start, start + (pct / 100) * Math.PI * 2);
       upCtx.stroke();
-
       const dotAngle = start + angle;
-      const dx = cx + Math.cos(dotAngle) * rad;
-      const dy = cy + Math.sin(dotAngle) * rad;
       upCtx.fillStyle = "#facc15";
       upCtx.beginPath();
-      upCtx.arc(dx, dy, 7, 0, Math.PI * 2);
+      upCtx.arc(98 + Math.cos(dotAngle) * 82, 98 + Math.sin(dotAngle) * 82, 7, 0, Math.PI * 2);
       upCtx.fill();
     }
 
@@ -955,7 +1029,6 @@
         document.getElementById("up-out").textContent = "Цель должна быть дороже твоего вклада.";
         return;
       }
-
       upSpinning = true;
       document.getElementById("btn-run-up").disabled = true;
       if (stake.extra > 0) balance = roundCoins(balance - stake.extra);
@@ -965,32 +1038,28 @@
       }
       saveInventory();
       sync();
-
       const roll = Math.random() * 100;
       const win = roll < upPct;
-      const endFraction = roll / 100;
-      const finalAngle = Math.PI * 2 * 4 + endFraction * Math.PI * 2;
+      const finalAngle = Math.PI * 2 * 4 + (roll / 100) * Math.PI * 2;
       const startMs = performance.now();
-      const duration = 2200;
       const out = document.getElementById("up-out");
       out.textContent = "Крутим апгрейд...";
-
       function tick(now) {
-        const p = Math.min(1, (now - startMs) / duration);
-        const eased = 1 - Math.pow(1 - p, 3);
-        upAngle = finalAngle * eased;
+        const p = Math.min(1, (now - startMs) / 2200);
+        upAngle = finalAngle * (1 - Math.pow(1 - p, 3));
         drawUpgradeWheel(upPct, upAngle);
         if (p < 1) {
           requestAnimationFrame(tick);
         } else {
           upSpinning = false;
+          bumpStat("upgrades", 1);
           if (win) {
             inventory.unshift({ n: target.n, p: target.p, c: target.c });
             trackBigWin(target.p);
             saveInventory();
             out.textContent = "Успех! Получен: " + target.n + " (" + target.p + " м.)";
           } else {
-            out.textContent = "Не повезло в этот раз (" + roll.toFixed(1) + "% при шансе " + upPct + "%).";
+            out.textContent = "Не повезло (" + roll.toFixed(1) + "% при шансе " + upPct + "%).";
           }
           renderUpgradeUI();
         }
@@ -1001,13 +1070,8 @@
     const MAX_ENERGY = 100;
     const MAX_POWER_LVL = 10;
     const MAX_REGEN_LVL = 6;
-    let powerLvl = Number(localStorage.getItem("sim_power_lvl_v1") ?? 1);
-    if (Number.isNaN(powerLvl)) powerLvl = 1;
-    powerLvl = Math.max(1, Math.min(MAX_POWER_LVL, Math.floor(powerLvl)));
-    let regenLvl = Number(localStorage.getItem("sim_regen_lvl_v1") ?? 1);
-    if (Number.isNaN(regenLvl)) regenLvl = 1;
-    regenLvl = Math.max(1, Math.min(MAX_REGEN_LVL, Math.floor(regenLvl)));
-
+    let powerLvl = Math.max(1, Math.min(MAX_POWER_LVL, Math.floor(Number(localStorage.getItem("sim_power_lvl_v1") ?? 1) || 1)));
+    let regenLvl = Math.max(1, Math.min(MAX_REGEN_LVL, Math.floor(Number(localStorage.getItem("sim_regen_lvl_v1") ?? 1) || 1)));
     function clickGain() { return roundCoins(powerLvl * 0.5); }
     function regenSec() { return Math.max(10, 60 - (regenLvl - 1) * 10); }
     function regenMs() { return regenSec() * 1000; }
@@ -1016,38 +1080,23 @@
 
     function updateUpgradeButtons() {
       const gain = clickGain();
-      const rSec = regenSec();
       document.getElementById("clicker-title").textContent = "Кликер (+" + gain + " монеты за клик)";
       document.getElementById("click-gain").textContent = "+" + gain;
       document.getElementById("up-power-lvl").textContent = powerLvl;
       document.getElementById("up-power-desc").textContent = "Сейчас +" + gain + " монеты за клик";
       const pBtn = document.getElementById("btn-up-power");
-      if (powerLvl >= MAX_POWER_LVL) {
-        pBtn.textContent = "Макс.";
-        pBtn.disabled = true;
-      } else {
-        const cost = powerCost();
-        pBtn.textContent = cost + " м.";
-        pBtn.disabled = balance < cost;
-      }
+      pBtn.textContent = powerLvl >= MAX_POWER_LVL ? "Макс." : (powerCost() + " м.");
+      pBtn.disabled = powerLvl >= MAX_POWER_LVL || balance < powerCost();
       document.getElementById("up-regen-lvl").textContent = regenLvl;
-      document.getElementById("up-regen-desc").textContent = "+1 энергия раз в " + rSec + " сек.";
+      document.getElementById("up-regen-desc").textContent = "+1 энергия раз в " + regenSec() + " сек.";
       const rBtn = document.getElementById("btn-up-regen");
-      if (regenLvl >= MAX_REGEN_LVL) {
-        rBtn.textContent = "Макс.";
-        rBtn.disabled = true;
-      } else {
-        const cost = regenCost();
-        rBtn.textContent = cost + " м.";
-        rBtn.disabled = balance < cost;
-      }
+      rBtn.textContent = regenLvl >= MAX_REGEN_LVL ? "Макс." : (regenCost() + " м.");
+      rBtn.disabled = regenLvl >= MAX_REGEN_LVL || balance < regenCost();
     }
 
-    let energy = Number(localStorage.getItem("sim_energy_v1") ?? MAX_ENERGY);
+    let energy = Math.max(0, Math.min(MAX_ENERGY, Math.floor(Number(localStorage.getItem("sim_energy_v1") ?? MAX_ENERGY))));
     if (Number.isNaN(energy)) energy = MAX_ENERGY;
-    energy = Math.max(0, Math.min(MAX_ENERGY, Math.floor(energy)));
-    let energyTs = Number(localStorage.getItem("sim_energy_ts_v1") ?? Date.now());
-    if (Number.isNaN(energyTs)) energyTs = Date.now();
+    let energyTs = Number(localStorage.getItem("sim_energy_ts_v1") ?? Date.now()) || Date.now();
 
     function saveEnergy() {
       localStorage.setItem("sim_energy_v1", energy);
@@ -1057,12 +1106,7 @@
     function applyEnergyRegen() {
       const now = Date.now();
       const stepMs = regenMs();
-      if (energy >= MAX_ENERGY) {
-        energy = MAX_ENERGY;
-        energyTs = now;
-        saveEnergy();
-        return;
-      }
+      if (energy >= MAX_ENERGY) { energy = MAX_ENERGY; energyTs = now; saveEnergy(); return; }
       const elapsed = now - energyTs;
       if (elapsed >= stepMs) {
         const gained = Math.floor(elapsed / stepMs);
@@ -1073,10 +1117,8 @@
     }
 
     function buyPower() {
-      if (powerLvl >= MAX_POWER_LVL) return;
-      const cost = powerCost();
-      if (balance < cost) return;
-      balance = roundCoins(balance - cost);
+      if (powerLvl >= MAX_POWER_LVL || balance < powerCost()) return;
+      balance = roundCoins(balance - powerCost());
       powerLvl += 1;
       localStorage.setItem("sim_power_lvl_v1", powerLvl);
       sync();
@@ -1084,11 +1126,9 @@
     }
 
     function buyRegen() {
-      if (regenLvl >= MAX_REGEN_LVL) return;
-      const cost = regenCost();
-      if (balance < cost) return;
+      if (regenLvl >= MAX_REGEN_LVL || balance < regenCost()) return;
       applyEnergyRegen();
-      balance = roundCoins(balance - cost);
+      balance = roundCoins(balance - regenCost());
       regenLvl += 1;
       localStorage.setItem("sim_regen_lvl_v1", regenLvl);
       energyTs = Date.now();
@@ -1103,33 +1143,25 @@
       document.getElementById("en-bar").style.width = (energy / MAX_ENERGY * 100) + "%";
       document.getElementById("btn-click").disabled = energy < 1;
       const timerEl = document.getElementById("en-timer");
-      if (energy >= MAX_ENERGY) {
-        timerEl.textContent = "Энергия полная (+1 раз в " + regenSec() + " сек.)";
-      } else {
-        const leftSec = Math.max(1, Math.ceil((regenMs() - (Date.now() - energyTs)) / 1000));
-        timerEl.textContent = "Следующая +1 энергия через " + leftSec + " сек.";
-      }
+      timerEl.textContent = energy >= MAX_ENERGY
+        ? ("Энергия полная (+1 раз в " + regenSec() + " сек.)")
+        : ("Следующая +1 энергия через " + Math.max(1, Math.ceil((regenMs() - (Date.now() - energyTs)) / 1000)) + " сек.");
       updateUpgradeButtons();
     }
 
     function tapCoin() {
       applyEnergyRegen();
-      if (energy < 1) {
-        updateEnergyUI();
-        return;
-      }
+      if (energy < 1) { updateEnergyUI(); return; }
       if (energy === MAX_ENERGY) energyTs = Date.now();
       energy -= 1;
       saveEnergy();
       balance = roundCoins(balance + clickGain());
+      bumpStat("clicks", 1);
       sync();
       updateEnergyUI();
     }
 
-    setInterval(function () {
-      updateEnergyUI();
-      updateDailyBonusUI();
-    }, 1000);
+    setInterval(function () { updateEnergyUI(); updateDailyBonusUI(); }, 1000);
 
     const ADD_STEPS = [10, 50, 100, 500, 1000];
     const PLINKO_ROWS = 7;
@@ -1138,15 +1170,15 @@
     function getPlinkoConfig(bet) {
       const b = Math.max(1, bet);
       const t = Math.min(1, Math.max(0, (b - 10) / 490));
-      const crater = +(5.0 - t * 2.4).toFixed(1);
-      const near = +(1.9 - t * 0.7).toFixed(1);
-      const mid = +(0.9 - t * 0.3).toFixed(1);
-      const low = +(0.3 - t * 0.1).toFixed(1);
+      const crater = +(5.5 - t * 2.0).toFixed(1);
+      const near = +(2.2 - t * 0.6).toFixed(1);
+      const mid = +(1.1 - t * 0.2).toFixed(1);
+      const low = +(0.5 - t * 0.1).toFixed(1);
       const mults = [crater, near, mid, low, low, mid, near, crater];
-      const power = 2.4 + t * 1.4;
+      const power = 1.15 + t * 0.5;
       const weights = mults.map(function (m, idx) {
-        const craterCut = (idx === 0 || idx === 7) ? (0.45 - t * 0.25) : 1;
-        return craterCut / Math.pow(m, power);
+        const craterBoost = (idx === 0 || idx === 7) ? (0.85 - t * 0.2) : 1;
+        return craterBoost / Math.pow(m, power);
       });
       return { bet: b, rows: PLINKO_ROWS, mults: mults, weights: weights };
     }
@@ -1172,40 +1204,20 @@
         const pct = cfg.weights[i] / total * 100;
         const pctText = pct < 0.1 ? pct.toFixed(3) : (pct < 1 ? pct.toFixed(2) : pct.toFixed(1));
         const isCrater = i === 0 || i === 7;
-        const label = isCrater ? ("🌋 Кратер #" + (i + 1)) : ("Контейнер #" + (i + 1));
-        const col = isCrater ? "#ef4444" : (val >= 1 ? "#38bdf8" : "#64748b");
-        return '<div class="drop-row" style="border-left-color:' + col + '"><span><b>' + label + '</b> (x' + val + ')</span><span>' + pctText + '%</span></div>';
+        return '<div class="drop-row" style="border-left-color:' + (isCrater ? "#ef4444" : (val >= 1 ? "#38bdf8" : "#64748b")) + '"><span><b>' + (isCrater ? ("🌋 Кратер #" + (i + 1)) : ("Контейнер #" + (i + 1))) + '</b> (x' + val + ')</span><span>' + pctText + '%</span></div>';
       }).join("");
     }
 
-    function addPlinkoBet(delta) {
-      plinkoBet = Math.max(1, roundCoins(plinkoBet + delta));
-      document.getElementById("plinko-input").value = plinkoBet;
-      renderPlinkoControls();
-    }
-
-    function resetPlinkoBet() {
-      plinkoBet = 10;
-      document.getElementById("plinko-input").value = plinkoBet;
-      renderPlinkoControls();
-    }
-
+    function addPlinkoBet(delta) { plinkoBet = Math.max(1, roundCoins(plinkoBet + delta)); document.getElementById("plinko-input").value = plinkoBet; renderPlinkoControls(); }
+    function resetPlinkoBet() { plinkoBet = 10; document.getElementById("plinko-input").value = plinkoBet; renderPlinkoControls(); }
     function onPlinkoInput() {
       const val = Number(document.getElementById("plinko-input").value);
-      if (!Number.isNaN(val) && val > 0) {
-        plinkoBet = roundCoins(val);
-        renderPlinkoControls();
-      }
+      if (!Number.isNaN(val) && val > 0) { plinkoBet = roundCoins(val); renderPlinkoControls(); }
     }
 
-    const P_W = 340;
-    const P_H = 275;
-    const pCv = document.getElementById("plinko-cv");
-    const pCtx = setupCrispCanvas(pCv, P_W, P_H);
+    const P_W = 340, P_H = 275, P_DX = 38, P_DY = 26, P_TOP_Y = 30;
+    const pCtx = setupCrispCanvas(document.getElementById("plinko-cv"), P_W, P_H);
     const balls = [];
-    const P_DX = 38;
-    const P_DY = 26;
-    const P_TOP_Y = 30;
 
     function drawPlinko() {
       pCtx.clearRect(0, 0, P_W, P_H);
@@ -1214,14 +1226,7 @@
         for (let c = 0; c <= r; c++) {
           const px = P_W / 2 + (c - r / 2) * P_DX;
           const py = P_TOP_Y + r * P_DY;
-          pCtx.fillStyle = "rgba(148, 163, 184, 0.22)";
-          pCtx.beginPath();
-          pCtx.arc(px, py, 6.2, 0, Math.PI * 2);
-          pCtx.fill();
-          const pegGrad = pCtx.createRadialGradient(px - 1.2, py - 1.2, 0.5, px, py, 3.8);
-          pegGrad.addColorStop(0, "#f8fafc");
-          pegGrad.addColorStop(1, "#64748b");
-          pCtx.fillStyle = pegGrad;
+          pCtx.fillStyle = "#cbd5e1";
           pCtx.beginPath();
           pCtx.arc(px, py, 3.8, 0, Math.PI * 2);
           pCtx.fill();
@@ -1236,18 +1241,7 @@
         const sx = P_W / 2 + (s - PLINKO_ROWS / 2) * P_DX;
         const val = cfg.mults[s];
         const isCrater = s === 0 || s === 7;
-        const boxGrad = pCtx.createLinearGradient(0, slotY, 0, slotY + 32);
-        if (isCrater) {
-          boxGrad.addColorStop(0, "#ef4444");
-          boxGrad.addColorStop(1, "#991b1b");
-        } else if (val >= 1) {
-          boxGrad.addColorStop(0, "#3b82f6");
-          boxGrad.addColorStop(1, "#1d4ed8");
-        } else {
-          boxGrad.addColorStop(0, "#334155");
-          boxGrad.addColorStop(1, "#1e293b");
-        }
-        pCtx.fillStyle = boxGrad;
+        pCtx.fillStyle = isCrater ? "#dc2626" : (val >= 1 ? "#2563eb" : "#334155");
         drawRoundRect(pCtx, sx - boxW / 2, slotY, boxW, 32, 6);
         pCtx.fill();
         pCtx.fillStyle = "#ffffff";
@@ -1264,25 +1258,15 @@
             balance = roundCoins(balance + win);
             trackBigWin(win);
             sync();
-            const tag = (b.slot === 0 || b.slot === 7) ? "🌋 Кратер " : "";
-            document.getElementById("plinko-out").textContent = tag + "ставка " + b.bet + " · x" + b.mult + " -> +" + win + " монет";
+            document.getElementById("plinko-out").textContent = "ставка " + b.bet + " · x" + b.mult + " -> +" + win + " монет";
             balls.splice(i, 1);
             continue;
           }
         }
-        const a = b.points[b.step];
-        const z = b.points[b.step + 1];
+        const a = b.points[b.step], z = b.points[b.step + 1];
         const x = a.x + (z.x - a.x) * b.t;
         const y = a.y + (z.y - a.y) * b.t - Math.sin(b.t * Math.PI) * 7;
-        pCtx.fillStyle = "rgba(250, 204, 21, 0.28)";
-        pCtx.beginPath();
-        pCtx.arc(x, y, 9.5, 0, Math.PI * 2);
-        pCtx.fill();
-        const ballGrad = pCtx.createRadialGradient(x - 2, y - 2, 0.8, x, y, 6);
-        ballGrad.addColorStop(0, "#fef9c3");
-        ballGrad.addColorStop(0.55, "#facc15");
-        ballGrad.addColorStop(1, "#ca8a04");
-        pCtx.fillStyle = ballGrad;
+        pCtx.fillStyle = "#facc15";
         pCtx.beginPath();
         pCtx.arc(x, y, 6, 0, Math.PI * 2);
         pCtx.fill();
@@ -1293,29 +1277,20 @@
     function dropBall() {
       const out = document.getElementById("plinko-out");
       const raw = Number(document.getElementById("plinko-input").value);
-      if (Number.isNaN(raw) || raw <= 0) {
-        out.textContent = "Введи корректную сумму ставки больше 0.";
-        return;
-      }
+      if (Number.isNaN(raw) || raw <= 0) { out.textContent = "Введи корректную сумму ставки больше 0."; return; }
       plinkoBet = roundCoins(raw);
       renderPlinkoControls();
-      if (balance < plinkoBet) {
-        out.textContent = "Не хватает монет — возьми бонус или снизь ставку.";
-        return;
-      }
+      if (balance < plinkoBet) { out.textContent = "Не хватает монет — снизь ставку или забери стрик."; return; }
       balance = roundCoins(balance - plinkoBet);
+      bumpStat("plinko", 1);
       sync();
       const cfg = getPlinkoConfig(plinkoBet);
       const targetSlot = pickPlinkoSlot(cfg);
       const dirs = [];
-      for (let i = 0; i < PLINKO_ROWS; i++) {
-        dirs.push(i < targetSlot ? 1 : 0);
-      }
+      for (let i = 0; i < PLINKO_ROWS; i++) dirs.push(i < targetSlot ? 1 : 0);
       for (let i = dirs.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        const tmp = dirs[i];
-        dirs[i] = dirs[j];
-        dirs[j] = tmp;
+        const tmp = dirs[i]; dirs[i] = dirs[j]; dirs[j] = tmp;
       }
       let col = 0;
       const points = [{ x: P_W / 2, y: 12 }];
@@ -1327,17 +1302,9 @@
       out.textContent = "Шарик летит (ставка " + plinkoBet + " монет)...";
     }
 
-    const R_W = 340;
-    const R_H = 185;
-    const rCv = document.getElementById("rocket-cv");
-    const rCtx = setupCrispCanvas(rCv, R_W, R_H);
-    let rocketBet = 50;
-    let activeRocketBet = 50;
-    let rocketTimer = null;
-    let rocketMult = 1;
-    let rocketCrash = 2;
-    let rocketState = "idle";
-    let rocketStartMs = 0;
+    const R_W = 340, R_H = 185;
+    const rCtx = setupCrispCanvas(document.getElementById("rocket-cv"), R_W, R_H);
+    let rocketBet = 50, activeRocketBet = 50, rocketTimer = null, rocketMult = 1, rocketCrash = 2, rocketState = "idle", rocketStartMs = 0;
 
     function renderRocketControls() {
       document.getElementById("rocket-bets").innerHTML = ADD_STEPS.map(function (step) {
@@ -1347,27 +1314,12 @@
       document.getElementById("btn-start").textContent = "Старт (" + rocketBet + " монет)";
     }
 
-    function addRocketBet(delta) {
-      if (rocketTimer) return;
-      rocketBet = Math.max(1, roundCoins(rocketBet + delta));
-      document.getElementById("rocket-input").value = rocketBet;
-      renderRocketControls();
-    }
-
-    function resetRocketBet() {
-      if (rocketTimer) return;
-      rocketBet = 10;
-      document.getElementById("rocket-input").value = rocketBet;
-      renderRocketControls();
-    }
-
+    function addRocketBet(delta) { if (!rocketTimer) { rocketBet = Math.max(1, roundCoins(rocketBet + delta)); document.getElementById("rocket-input").value = rocketBet; renderRocketControls(); } }
+    function resetRocketBet() { if (!rocketTimer) { rocketBet = 10; document.getElementById("rocket-input").value = rocketBet; renderRocketControls(); } }
     function onRocketInput() {
       if (rocketTimer) return;
       const val = Number(document.getElementById("rocket-input").value);
-      if (!Number.isNaN(val) && val > 0) {
-        rocketBet = roundCoins(val);
-        renderRocketControls();
-      }
+      if (!Number.isNaN(val) && val > 0) { rocketBet = roundCoins(val); renderRocketControls(); }
     }
 
     function rollRocketCrash() {
@@ -1382,55 +1334,19 @@
       rCtx.clearRect(0, 0, R_W, R_H);
       rCtx.strokeStyle = "rgba(51, 65, 85, 0.55)";
       rCtx.lineWidth = 1;
-      for (let y = 32; y < R_H; y += 36) {
-        rCtx.beginPath();
-        rCtx.moveTo(0, y);
-        rCtx.lineTo(R_W, y);
-        rCtx.stroke();
-      }
-      for (let x = 56; x < R_W; x += 56) {
-        rCtx.beginPath();
-        rCtx.moveTo(x, 0);
-        rCtx.lineTo(x, R_H);
-        rCtx.stroke();
-      }
-      const startX = 24;
-      const startY = R_H - 22;
+      for (let y = 32; y < R_H; y += 36) { rCtx.beginPath(); rCtx.moveTo(0, y); rCtx.lineTo(R_W, y); rCtx.stroke(); }
+      const startX = 24, startY = R_H - 22;
       const prog = Math.min(1, Math.log(Math.max(1, m)) / Math.log(8));
       const endX = startX + prog * (R_W - 68);
       const endY = startY - Math.pow(prog, 0.85) * (R_H - 60);
       const ctrlX = startX + (endX - startX) * 0.65;
-
       const mainColor = state === "crash" ? "#ef4444" : (state === "win" ? "#22c55e" : "#38bdf8");
-      const areaGrad = rCtx.createLinearGradient(0, endY, 0, startY);
-      if (state === "crash") {
-        areaGrad.addColorStop(0, "rgba(239, 68, 68, 0.34)");
-      } else if (state === "win") {
-        areaGrad.addColorStop(0, "rgba(34, 197, 94, 0.34)");
-      } else {
-        areaGrad.addColorStop(0, "rgba(56, 189, 248, 0.34)");
-      }
-      areaGrad.addColorStop(1, "rgba(15, 23, 42, 0)");
-      rCtx.fillStyle = areaGrad;
-      rCtx.beginPath();
-      rCtx.moveTo(startX, startY);
-      rCtx.quadraticCurveTo(ctrlX, startY, endX, endY);
-      rCtx.lineTo(endX, startY);
-      rCtx.closePath();
-      rCtx.fill();
-
-      rCtx.save();
       rCtx.strokeStyle = mainColor;
       rCtx.lineWidth = 3.2;
-      rCtx.lineCap = "round";
-      rCtx.shadowColor = mainColor;
-      rCtx.shadowBlur = 10;
       rCtx.beginPath();
       rCtx.moveTo(startX, startY);
       rCtx.quadraticCurveTo(ctrlX, startY, endX, endY);
       rCtx.stroke();
-      rCtx.restore();
-
       rCtx.save();
       rCtx.translate(endX, endY);
       rCtx.rotate(-0.45 - prog * 0.25);
@@ -1443,23 +1359,15 @@
 
     function startRocket() {
       const out = document.getElementById("rocket-out");
-      if (rocketTimer) {
-        out.textContent = "Уже летит!";
-        return;
-      }
+      if (rocketTimer) return;
       const raw = Number(document.getElementById("rocket-input").value);
-      if (Number.isNaN(raw) || raw <= 0) {
-        out.textContent = "Введи корректную сумму ставки больше 0.";
-        return;
-      }
+      if (Number.isNaN(raw) || raw <= 0) { out.textContent = "Введи корректную сумму ставки больше 0."; return; }
       rocketBet = roundCoins(raw);
       renderRocketControls();
-      if (balance < rocketBet) {
-        out.textContent = "Не хватает монет — возьми бонус или снизь ставку.";
-        return;
-      }
+      if (balance < rocketBet) { out.textContent = "Не хватает монет — снизь ставку или забери стрик."; return; }
       activeRocketBet = rocketBet;
       balance = roundCoins(balance - activeRocketBet);
+      bumpStat("rocket", 1);
       sync();
       rocketMult = 1;
       rocketCrash = rollRocketCrash();
@@ -1469,8 +1377,7 @@
       document.getElementById("btn-take").disabled = false;
       out.textContent = "Ракетка летит (ставка " + activeRocketBet + " монет)...";
       rocketTimer = setInterval(function () {
-        const sec = (performance.now() - rocketStartMs) / 1000;
-        rocketMult = +Math.pow(1.42, sec).toFixed(2);
+        rocketMult = +Math.pow(1.42, (performance.now() - rocketStartMs) / 1000).toFixed(2);
         document.getElementById("mult").textContent = "x" + rocketMult.toFixed(2);
         if (rocketMult >= rocketCrash) {
           clearInterval(rocketTimer);
@@ -1505,6 +1412,7 @@
     renderRocketControls();
     renderInventory();
     renderUpgradeUI();
+    renderAdvent();
     drawUpgradeWheel(upPct, 0);
     drawPlinko();
     drawRocket(1, "idle");
