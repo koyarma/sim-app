@@ -9,13 +9,13 @@
     * { box-sizing: border-box; }
     body { margin: 0; font-family: system-ui, sans-serif; background: #0e121b; color: #f4f6ff; padding: 14px; text-align: center; }
     .card { background: #181f30; border-radius: 16px; padding: 14px; margin: 10px auto; max-width: 400px; }
-    .row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; align-items: center; }
-    button { background: #3b82f6; color: #fff; border: 0; border-radius: 10px; padding: 10px 13px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .row { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; align-items: center; }
+    button { background: #3b82f6; color: #fff; border: 0; border-radius: 10px; padding: 9px 11px; font-size: 13px; font-weight: 700; cursor: pointer; }
     button.alt { background: #28324b; }
     button.active { background: #2563eb; outline: 2px solid #93c5fd; }
     button.take { background: #16a34a; }
     button:disabled { opacity: 0.45; }
-    input.bet-input { width: 112px; background: #101522; color: #f4f6ff; border: 1px solid #334155; border-radius: 10px; padding: 9px 10px; font-size: 14px; font-weight: 700; text-align: center; }
+    input.bet-input { width: 112px; background: #101522; color: #f4f6ff; border: 1px solid #334155; border-radius: 10px; padding: 8px 10px; font-size: 14px; font-weight: 700; text-align: center; }
     .big { font-size: 30px; font-weight: 800; margin: 6px 0; }
     .muted { color: #96a2c2; font-size: 13px; margin: 6px 0; }
     .reel-wrap { position: relative; overflow: hidden; height: 78px; background: #101522; border-radius: 12px; margin: 10px 0; border: 1px solid #2b3550; }
@@ -29,7 +29,7 @@
     .click-btn:active { transform: scale(0.95); }
     .bar-wrap { width: 100%; height: 12px; background: #101522; border-radius: 999px; overflow: hidden; margin: 8px 0; border: 1px solid #2b3550; }
     .bar-fill { height: 100%; background: #22c55e; width: 100%; transition: width 0.15s; }
-    canvas { width: 100%; max-width: 340px; height: auto; background: #101522; border-radius: 12px; display: block; margin: 10px auto; border: 1px solid #2b3550; }
+    canvas { background: #0c111d; border-radius: 14px; display: block; margin: 10px auto; border: 1px solid #2b3550; box-shadow: inset 0 0 22px rgba(15, 23, 42, 0.85); }
   </style>
 </head>
 <body>
@@ -62,10 +62,11 @@
     <h3 style="margin:4px 0;">Плинко · 8 делений (кратеры 🌋 по краям)</h3>
     <div class="row" id="plinko-bets"></div>
     <div class="row" style="margin-top:8px;">
-      <span class="muted">Своя ставка:</span>
+      <span class="muted">Ставка:</span>
       <input id="plinko-input" class="bet-input" type="number" min="1" step="1" value="10" oninput="onPlinkoInput()">
+      <button class="alt" onclick="resetPlinkoBet()">Сброс</button>
     </div>
-    <canvas id="plinko-cv" width="340" height="275"></canvas>
+    <canvas id="plinko-cv"></canvas>
     <button id="btn-drop" onclick="dropBall()">Бросить шарик (10 монет)</button>
     <p id="plinko-out" class="muted">Чем выше ставка, тем ниже иксы и шанс на кратеры 🌋</p>
     <div class="drop-list" id="plinko-odds"></div>
@@ -75,11 +76,12 @@
     <h3 id="rocket-title" style="margin:4px 0;">Ракетка (ставка 50 монет)</h3>
     <div class="row" id="rocket-bets"></div>
     <div class="row" style="margin-top:8px;">
-      <span class="muted">Своя ставка:</span>
+      <span class="muted">Ставка:</span>
       <input id="rocket-input" class="bet-input" type="number" min="1" step="1" value="50" oninput="onRocketInput()">
+      <button class="alt" onclick="resetRocketBet()">Сброс</button>
     </div>
     <div class="big" id="mult">x1.00</div>
-    <canvas id="rocket-cv" width="340" height="180"></canvas>
+    <canvas id="rocket-cv"></canvas>
     <div class="row">
       <button id="btn-start" onclick="startRocket()">Старт (50 монет)</button>
       <button id="btn-take" class="take" onclick="takeRocket()" disabled>Забрать</button>
@@ -114,6 +116,31 @@
       localStorage.setItem("sim_bal_v2", balance);
     }
     function addCoins(n) { balance = roundCoins(balance + n); sync(); }
+
+    function setupCrispCanvas(cv, logicalW, logicalH) {
+      const dpr = Math.min(3, window.devicePixelRatio || 2);
+      cv.width = Math.round(logicalW * dpr);
+      cv.height = Math.round(logicalH * dpr);
+      cv.style.width = logicalW + "px";
+      cv.style.height = logicalH + "px";
+      const ctx = cv.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return ctx;
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
 
     function showTab(name) {
       for (const id of ["cases", "plinko", "rocket", "clicker"]) {
@@ -300,7 +327,7 @@
       requestAnimationFrame(animateReel);
     }
 
-    const QUICK_BETS = [10, 50, 100, 250];
+    const ADD_STEPS = [10, 50, 100, 500, 1000];
     const PLINKO_ROWS = 7;
     let plinkoBet = 10;
 
@@ -332,8 +359,8 @@
 
     function renderPlinkoControls() {
       const cfg = getPlinkoConfig(plinkoBet);
-      document.getElementById("plinko-bets").innerHTML = QUICK_BETS.map(function (b) {
-        return '<button class="' + (b === plinkoBet ? "active" : "alt") + '" onclick="setPlinkoBet(' + b + ')">' + b + ' м.</button>';
+      document.getElementById("plinko-bets").innerHTML = ADD_STEPS.map(function (step) {
+        return '<button class="alt" onclick="addPlinkoBet(' + step + ')">+' + step + '</button>';
       }).join("");
       document.getElementById("btn-drop").textContent = "Бросить шарик (" + plinkoBet + " монет)";
       const total = cfg.weights.reduce(function (sum, w) { return sum + w; }, 0);
@@ -347,8 +374,14 @@
       }).join("");
     }
 
-    function setPlinkoBet(val) {
-      plinkoBet = Math.max(1, roundCoins(val));
+    function addPlinkoBet(delta) {
+      plinkoBet = Math.max(1, roundCoins(plinkoBet + delta));
+      document.getElementById("plinko-input").value = plinkoBet;
+      renderPlinkoControls();
+    }
+
+    function resetPlinkoBet() {
+      plinkoBet = 10;
       document.getElementById("plinko-input").value = plinkoBet;
       renderPlinkoControls();
     }
@@ -361,38 +394,60 @@
       }
     }
 
+    const P_W = 340;
+    const P_H = 275;
     const pCv = document.getElementById("plinko-cv");
-    const pCtx = pCv.getContext("2d");
+    const pCtx = setupCrispCanvas(pCv, P_W, P_H);
     const balls = [];
     const P_DX = 38;
     const P_DY = 26;
     const P_TOP_Y = 30;
 
     function drawPlinko() {
-      pCtx.clearRect(0, 0, pCv.width, pCv.height);
+      pCtx.clearRect(0, 0, P_W, P_H);
       const cfg = getPlinkoConfig(plinkoBet);
-      pCtx.fillStyle = "#94a3b8";
       for (let r = 0; r < PLINKO_ROWS; r++) {
         for (let c = 0; c <= r; c++) {
-          const px = pCv.width / 2 + (c - r / 2) * P_DX;
+          const px = P_W / 2 + (c - r / 2) * P_DX;
           const py = P_TOP_Y + r * P_DY;
+          pCtx.fillStyle = "rgba(148, 163, 184, 0.22)";
           pCtx.beginPath();
-          pCtx.arc(px, py, 3.5, 0, Math.PI * 2);
+          pCtx.arc(px, py, 6.2, 0, Math.PI * 2);
+          pCtx.fill();
+          const pegGrad = pCtx.createRadialGradient(px - 1.2, py - 1.2, 0.5, px, py, 3.8);
+          pegGrad.addColorStop(0, "#f8fafc");
+          pegGrad.addColorStop(1, "#64748b");
+          pCtx.fillStyle = pegGrad;
+          pCtx.beginPath();
+          pCtx.arc(px, py, 3.8, 0, Math.PI * 2);
           pCtx.fill();
         }
       }
       const slotY = P_TOP_Y + PLINKO_ROWS * P_DY + 8;
       const boxW = P_DX - 4;
-      pCtx.font = "bold 9.5px system-ui";
+      pCtx.font = "700 9.5px system-ui, sans-serif";
       pCtx.textAlign = "center";
+      pCtx.textBaseline = "middle";
       for (let s = 0; s < cfg.mults.length; s++) {
-        const sx = pCv.width / 2 + (s - PLINKO_ROWS / 2) * P_DX;
+        const sx = P_W / 2 + (s - PLINKO_ROWS / 2) * P_DX;
         const val = cfg.mults[s];
         const isCrater = s === 0 || s === 7;
-        pCtx.fillStyle = isCrater ? "#dc2626" : (val >= 1 ? "#2563eb" : "#334155");
-        pCtx.fillRect(sx - boxW / 2, slotY, boxW, 30);
-        pCtx.fillStyle = "#fff";
-        pCtx.fillText((isCrater ? "🌋" : "") + "x" + val, sx, slotY + 19);
+        const boxGrad = pCtx.createLinearGradient(0, slotY, 0, slotY + 32);
+        if (isCrater) {
+          boxGrad.addColorStop(0, "#ef4444");
+          boxGrad.addColorStop(1, "#991b1b");
+        } else if (val >= 1) {
+          boxGrad.addColorStop(0, "#3b82f6");
+          boxGrad.addColorStop(1, "#1d4ed8");
+        } else {
+          boxGrad.addColorStop(0, "#334155");
+          boxGrad.addColorStop(1, "#1e293b");
+        }
+        pCtx.fillStyle = boxGrad;
+        drawRoundRect(pCtx, sx - boxW / 2, slotY, boxW, 32, 6);
+        pCtx.fill();
+        pCtx.fillStyle = "#ffffff";
+        pCtx.fillText((isCrater ? "🌋" : "") + "x" + val, sx, slotY + 16);
       }
       for (let i = balls.length - 1; i >= 0; i--) {
         const b = balls[i];
@@ -414,9 +469,17 @@
         const z = b.points[b.step + 1];
         const x = a.x + (z.x - a.x) * b.t;
         const y = a.y + (z.y - a.y) * b.t - Math.sin(b.t * Math.PI) * 7;
-        pCtx.fillStyle = "#facc15";
+        pCtx.fillStyle = "rgba(250, 204, 21, 0.28)";
         pCtx.beginPath();
-        pCtx.arc(x, y, 5.5, 0, Math.PI * 2);
+        pCtx.arc(x, y, 9.5, 0, Math.PI * 2);
+        pCtx.fill();
+        const ballGrad = pCtx.createRadialGradient(x - 2, y - 2, 0.8, x, y, 6);
+        ballGrad.addColorStop(0, "#fef9c3");
+        ballGrad.addColorStop(0.55, "#facc15");
+        ballGrad.addColorStop(1, "#ca8a04");
+        pCtx.fillStyle = ballGrad;
+        pCtx.beginPath();
+        pCtx.arc(x, y, 6, 0, Math.PI * 2);
         pCtx.fill();
       }
       requestAnimationFrame(drawPlinko);
@@ -450,17 +513,19 @@
         dirs[j] = tmp;
       }
       let col = 0;
-      const points = [{ x: pCv.width / 2, y: 12 }];
+      const points = [{ x: P_W / 2, y: 12 }];
       for (let r = 0; r < PLINKO_ROWS; r++) {
         col += dirs[r];
-        points.push({ x: pCv.width / 2 + (col - (r + 1) / 2) * P_DX, y: P_TOP_Y + (r + 1) * P_DY - 4 });
+        points.push({ x: P_W / 2 + (col - (r + 1) / 2) * P_DX, y: P_TOP_Y + (r + 1) * P_DY - 4 });
       }
       balls.push({ points: points, step: 0, t: 0, bet: plinkoBet, slot: targetSlot, mult: cfg.mults[targetSlot] });
       out.textContent = "Шарик летит (ставка " + plinkoBet + " монет)...";
     }
 
+    const R_W = 340;
+    const R_H = 185;
     const rCv = document.getElementById("rocket-cv");
-    const rCtx = rCv.getContext("2d");
+    const rCtx = setupCrispCanvas(rCv, R_W, R_H);
     let rocketBet = 50;
     let activeRocketBet = 50;
     let rocketTimer = null;
@@ -470,16 +535,23 @@
     let rocketStartMs = 0;
 
     function renderRocketControls() {
-      document.getElementById("rocket-bets").innerHTML = QUICK_BETS.map(function (b) {
-        return '<button class="' + (b === rocketBet ? "active" : "alt") + '" onclick="setRocketBet(' + b + ')">' + b + ' м.</button>';
+      document.getElementById("rocket-bets").innerHTML = ADD_STEPS.map(function (step) {
+        return '<button class="alt" onclick="addRocketBet(' + step + ')">+' + step + '</button>';
       }).join("");
       document.getElementById("rocket-title").textContent = "Ракетка (ставка " + rocketBet + " монет)";
       document.getElementById("btn-start").textContent = "Старт (" + rocketBet + " монет)";
     }
 
-    function setRocketBet(val) {
+    function addRocketBet(delta) {
       if (rocketTimer) return;
-      rocketBet = Math.max(1, roundCoins(val));
+      rocketBet = Math.max(1, roundCoins(rocketBet + delta));
+      document.getElementById("rocket-input").value = rocketBet;
+      renderRocketControls();
+    }
+
+    function resetRocketBet() {
+      if (rocketTimer) return;
+      rocketBet = 10;
       document.getElementById("rocket-input").value = rocketBet;
       renderRocketControls();
     }
@@ -502,25 +574,57 @@
     }
 
     function drawRocket(m, state) {
-      rCtx.clearRect(0, 0, rCv.width, rCv.height);
-      rCtx.strokeStyle = "#1e293b";
+      rCtx.clearRect(0, 0, R_W, R_H);
+      rCtx.strokeStyle = "rgba(51, 65, 85, 0.55)";
       rCtx.lineWidth = 1;
-      for (let y = 30; y < rCv.height; y += 35) {
+      for (let y = 32; y < R_H; y += 36) {
         rCtx.beginPath();
         rCtx.moveTo(0, y);
-        rCtx.lineTo(rCv.width, y);
+        rCtx.lineTo(R_W, y);
         rCtx.stroke();
       }
+      for (let x = 56; x < R_W; x += 56) {
+        rCtx.beginPath();
+        rCtx.moveTo(x, 0);
+        rCtx.lineTo(x, R_H);
+        rCtx.stroke();
+      }
+      const startX = 24;
+      const startY = R_H - 22;
       const prog = Math.min(1, Math.log(Math.max(1, m)) / Math.log(8));
-      const endX = 26 + prog * (rCv.width - 66);
-      const endY = rCv.height - 24 - Math.pow(prog, 0.85) * (rCv.height - 58);
+      const endX = startX + prog * (R_W - 68);
+      const endY = startY - Math.pow(prog, 0.85) * (R_H - 60);
+      const ctrlX = startX + (endX - startX) * 0.65;
 
-      rCtx.strokeStyle = state === "crash" ? "#ef4444" : (state === "win" ? "#22c55e" : "#38bdf8");
-      rCtx.lineWidth = 3;
+      const mainColor = state === "crash" ? "#ef4444" : (state === "win" ? "#22c55e" : "#38bdf8");
+      const areaGrad = rCtx.createLinearGradient(0, endY, 0, startY);
+      if (state === "crash") {
+        areaGrad.addColorStop(0, "rgba(239, 68, 68, 0.34)");
+      } else if (state === "win") {
+        areaGrad.addColorStop(0, "rgba(34, 197, 94, 0.34)");
+      } else {
+        areaGrad.addColorStop(0, "rgba(56, 189, 248, 0.34)");
+      }
+      areaGrad.addColorStop(1, "rgba(15, 23, 42, 0)");
+      rCtx.fillStyle = areaGrad;
       rCtx.beginPath();
-      rCtx.moveTo(26, rCv.height - 24);
-      rCtx.quadraticCurveTo(26 + (endX - 26) * 0.65, rCv.height - 24, endX, endY);
+      rCtx.moveTo(startX, startY);
+      rCtx.quadraticCurveTo(ctrlX, startY, endX, endY);
+      rCtx.lineTo(endX, startY);
+      rCtx.closePath();
+      rCtx.fill();
+
+      rCtx.save();
+      rCtx.strokeStyle = mainColor;
+      rCtx.lineWidth = 3.2;
+      rCtx.lineCap = "round";
+      rCtx.shadowColor = mainColor;
+      rCtx.shadowBlur = 10;
+      rCtx.beginPath();
+      rCtx.moveTo(startX, startY);
+      rCtx.quadraticCurveTo(ctrlX, startY, endX, endY);
       rCtx.stroke();
+      rCtx.restore();
 
       rCtx.save();
       rCtx.translate(endX, endY);
