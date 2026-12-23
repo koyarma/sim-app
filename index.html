@@ -6,44 +6,68 @@
   <title>Симулятор кейсов</title>
   <script src="https://telegram.org"></script>
   <style>
-    body { margin: 0; font-family: system-ui, sans-serif; background: #10131c; color: #f5f7ff; padding: 16px; text-align: center; }
-    .card { background: #1b2133; border-radius: 14px; padding: 16px; margin: 12px auto; max-width: 380px; }
-    .tabs, .row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-    button { background: #3b82f6; color: #fff; border: 0; border-radius: 10px; padding: 10px 14px; font-size: 15px; font-weight: 600; cursor: pointer; }
-    button.alt { background: #2c354f; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, sans-serif; background: #0e121b; color: #f4f6ff; padding: 14px; text-align: center; }
+    .card { background: #181f30; border-radius: 16px; padding: 14px; margin: 10px auto; max-width: 400px; }
+    .row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    button { background: #3b82f6; color: #fff; border: 0; border-radius: 10px; padding: 10px 13px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    button.alt { background: #28324b; }
+    button.active { background: #2563eb; outline: 2px solid #93c5fd; }
     button.take { background: #16a34a; }
-    .big { font-size: 32px; font-weight: 800; margin: 10px 0; }
-    .muted { color: #9aa5c4; font-size: 14px; }
+    button:disabled { opacity: 0.45; }
+    .big { font-size: 30px; font-weight: 800; margin: 6px 0; }
+    .muted { color: #96a2c2; font-size: 13px; margin: 6px 0; }
+    .reel-wrap { position: relative; overflow: hidden; height: 74px; background: #101522; border-radius: 12px; margin: 10px 0; border: 1px solid #2b3550; }
+    .reel-line { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: #facc15; z-index: 2; transform: translateX(-50%); }
+    .reel-track { display: flex; align-items: center; height: 100%; will-change: transform; }
+    .reel-item { flex: 0 0 84px; height: 58px; margin: 0 3px; border-radius: 10px; background: #1f2840; display: flex; flex-direction: column; justify-content: center; font-size: 11px; padding: 4px; border-bottom: 3px solid #64748b; }
+    .drop-list { text-align: left; margin-top: 10px; display: grid; gap: 6px; }
+    .drop-row { display: flex; justify-content: space-between; align-items: center; background: #121826; padding: 8px 10px; border-radius: 10px; font-size: 13px; border-left: 4px solid #64748b; }
+    .click-btn { width: 156px; height: 156px; border-radius: 50%; font-size: 20px; background: radial-gradient(circle at 30% 30%, #facc15, #d97706); color: #111827; box-shadow: 0 8px 24px rgba(245, 158, 11, 0.35); margin: 10px auto; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .click-btn:active { transform: scale(0.95); }
+    .bar-wrap { width: 100%; height: 12px; background: #101522; border-radius: 999px; overflow: hidden; margin: 8px 0; border: 1px solid #2b3550; }
+    .bar-fill { height: 100%; background: #22c55e; width: 100%; transition: width 0.15s; }
+    canvas { width: 100%; max-width: 340px; height: auto; background: #101522; border-radius: 12px; display: block; margin: 10px auto; border: 1px solid #2b3550; }
   </style>
 </head>
 <body>
   <div class="card">
     <div class="muted">Виртуальный баланс</div>
-    <div class="big"><span id="bal">1000</span> монет</div>
-    <button class="alt" onclick="addCoins(300)">Бонус +300</button>
+    <div class="big"><span id="bal">50</span> монет</div>
+    <button class="alt" onclick="addCoins(500)">Бесплатный бонус +500</button>
   </div>
 
-  <div class="tabs">
-    <button onclick="showTab('cases')">Кейсы</button>
-    <button onclick="showTab('plinko')">Плинко</button>
-    <button onclick="showTab('rocket')">Ракетка</button>
+  <div class="row">
+    <button id="nav-cases" class="active" onclick="showTab('cases')">Кейсы</button>
+    <button id="nav-plinko" class="alt" onclick="showTab('plinko')">Плинко</button>
+    <button id="nav-rocket" class="alt" onclick="showTab('rocket')">Ракетка</button>
+    <button id="nav-clicker" class="alt" onclick="showTab('clicker')">Кликер</button>
   </div>
 
   <div class="card" id="tab-cases">
-    <h3>Обычный кейс (100)</h3>
-    <button onclick="openCase()">Открыть кейс</button>
-    <p id="case-out" class="muted">Нажми, чтобы выбить предмет</p>
+    <div class="row" id="case-tabs"></div>
+    <h3 id="case-title" style="margin:10px 0 4px;"></h3>
+    <div class="reel-wrap">
+      <div class="reel-line"></div>
+      <div class="reel-track" id="reel-track"></div>
+    </div>
+    <button id="btn-open-case" onclick="openCase()"></button>
+    <p id="case-out" class="muted">Нажми на любой кейс выше, чтобы увидеть его дроп</p>
+    <div class="drop-list" id="drop-list"></div>
   </div>
 
   <div class="card" id="tab-plinko" hidden>
-    <h3>Плинко (ставка 50)</h3>
-    <button onclick="dropBall()">Бросить шарик</button>
-    <p id="plinko-out" class="muted">8 рядов, множители от x0.2 до x5</p>
+    <h3 id="plinko-title" style="margin:4px 0;">Плинко</h3>
+    <div class="row" id="plinko-bets"></div>
+    <canvas id="plinko-cv" width="340" height="270"></canvas>
+    <button id="btn-drop" onclick="dropBall()">Бросить шарик</button>
+    <p id="plinko-out" class="muted">Чем выше ставка, тем меньше контейнеров</p>
   </div>
 
   <div class="card" id="tab-rocket" hidden>
-    <h3>Ракетка (ставка 100)</h3>
+    <h3 style="margin:4px 0;">Ракетка (ставка 100)</h3>
     <div class="big" id="mult">x1.00</div>
+    <canvas id="rocket-cv" width="340" height="180"></canvas>
     <div class="row">
       <button id="btn-start" onclick="startRocket()">Старт</button>
       <button id="btn-take" class="take" onclick="takeRocket()" disabled>Забрать</button>
@@ -51,86 +75,399 @@
     <p id="rocket-out" class="muted">Успей забрать до взрыва</p>
   </div>
 
+  <div class="card" id="tab-clicker" hidden>
+    <h3 style="margin:4px 0;">Кликер (+0.5 монеты за клик)</h3>
+    <button class="click-btn" id="btn-click" onclick="tapCoin()">
+      <span>+0.5</span>
+      <span style="font-size:12px;font-weight:600;">1 энергия</span>
+    </button>
+    <div style="font-weight:700;">Энергия: <span id="en-val">100</span> / 100</div>
+    <div class="bar-wrap"><div class="bar-fill" id="en-bar"></div></div>
+    <p id="en-timer" class="muted">Энергия полная (+1 раз в минуту)</p>
+  </div>
+
   <script>
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) { tg.ready(); tg.expand(); }
 
-    let balance = Number(localStorage.getItem("sim_bal") ?? 1000);
+    let balance = Number(localStorage.getItem("sim_bal_v2") ?? 50);
     const balEl = document.getElementById("bal");
-    function sync() {
-      balEl.textContent = balance;
-      localStorage.setItem("sim_bal", balance);
+    function roundCoins(n) {
+      return Math.round(n * 10) / 10;
     }
-    function addCoins(n) { balance += n; sync(); }
+    function sync() {
+      balance = roundCoins(balance);
+      balEl.textContent = balance;
+      localStorage.setItem("sim_bal_v2", balance);
+    }
+    function addCoins(n) { balance = roundCoins(balance + n); sync(); }
+
     function showTab(name) {
-      for (const id of ["cases", "plinko", "rocket"]) {
+      for (const id of ["cases", "plinko", "rocket", "clicker"]) {
         document.getElementById("tab-" + id).hidden = id !== name;
+        const b = document.getElementById("nav-" + id);
+        b.className = id === name ? "active" : "alt";
       }
+      if (name === "rocket") drawRocket(rocketMult, rocketState);
+      if (name === "clicker") updateEnergyUI();
+    }
+
+    const MAX_ENERGY = 100;
+    const REGEN_MS = 60000;
+    let energy = Number(localStorage.getItem("sim_energy_v1") ?? MAX_ENERGY);
+    if (Number.isNaN(energy)) energy = MAX_ENERGY;
+    energy = Math.max(0, Math.min(MAX_ENERGY, Math.floor(energy)));
+    let energyTs = Number(localStorage.getItem("sim_energy_ts_v1") ?? Date.now());
+    if (Number.isNaN(energyTs)) energyTs = Date.now();
+
+    function saveEnergy() {
+      localStorage.setItem("sim_energy_v1", energy);
+      localStorage.setItem("sim_energy_ts_v1", energyTs);
+    }
+
+    function applyEnergyRegen() {
+      const now = Date.now();
+      if (energy >= MAX_ENERGY) {
+        energy = MAX_ENERGY;
+        energyTs = now;
+        saveEnergy();
+        return;
+      }
+      const elapsed = now - energyTs;
+      if (elapsed >= REGEN_MS) {
+        const gained = Math.floor(elapsed / REGEN_MS);
+        energy = Math.min(MAX_ENERGY, energy + gained);
+        energyTs = energy >= MAX_ENERGY ? now : energyTs + gained * REGEN_MS;
+        saveEnergy();
+      }
+    }
+
+    function updateEnergyUI() {
+      applyEnergyRegen();
+      document.getElementById("en-val").textContent = energy;
+      document.getElementById("en-bar").style.width = (energy / MAX_ENERGY * 100) + "%";
+      document.getElementById("btn-click").disabled = energy < 1;
+      const timerEl = document.getElementById("en-timer");
+      if (energy >= MAX_ENERGY) {
+        timerEl.textContent = "Энергия полная (+1 раз в минуту)";
+      } else {
+        const leftSec = Math.max(1, Math.ceil((REGEN_MS - (Date.now() - energyTs)) / 1000));
+        timerEl.textContent = "Следующая +1 энергия через " + leftSec + " сек.";
+      }
+    }
+
+    function tapCoin() {
+      applyEnergyRegen();
+      if (energy < 1) {
+        updateEnergyUI();
+        return;
+      }
+      if (energy === MAX_ENERGY) {
+        energyTs = Date.now();
+      }
+      energy -= 1;
+      saveEnergy();
+      balance = roundCoins(balance + 0.5);
+      sync();
+      updateEnergyUI();
+    }
+
+    setInterval(updateEnergyUI, 1000);
+
+    const CASES = [
+      {
+        name: "Бомж",
+        price: 30,
+        items: [
+          { n: "5 монет", p: 5, w: 50, c: "#64748b" },
+          { n: "Картонная коробка", p: 15, w: 35, c: "#38bdf8" },
+          { n: "Кошелёк", p: 100, w: 15, c: "#facc15" }
+        ]
+      },
+      {
+        name: "Продвинутый",
+        price: 100,
+        items: [
+          { n: "20 монет", p: 20, w: 40, c: "#64748b" },
+          { n: "Бургер", p: 30, w: 32, c: "#38bdf8" },
+          { n: "Кошелёк", p: 100, w: 18, c: "#a855f7" },
+          { n: "Телефон", p: 150, w: 10, c: "#facc15" }
+        ]
+      },
+      {
+        name: "Богач",
+        price: 500,
+        items: [
+          { n: "100 монет", p: 100, w: 36, c: "#64748b" },
+          { n: "Телефон", p: 150, w: 28, c: "#38bdf8" },
+          { n: "Ролекс часы", p: 300, w: 20, c: "#a855f7" },
+          { n: "Игровой ПК", p: 500, w: 11, c: "#ec4899" },
+          { n: "Джекпот", p: 1000, w: 5, c: "#facc15" }
+        ]
+      }
+    ];
+
+    let curCase = 0;
+    let spinning = false;
+
+    function rollItem(c) {
+      let r = Math.random() * 100;
+      for (const it of c.items) {
+        r -= it.w;
+        if (r <= 0) return it;
+      }
+      return c.items[0];
+    }
+
+    function fillReel(c, winner) {
+      const track = document.getElementById("reel-track");
+      track.style.transition = "none";
+      track.style.transform = "translateX(0px)";
+      const list = [];
+      for (let i = 0; i < 36; i++) {
+        list.push(i === 28 && winner ? winner : rollItem(c));
+      }
+      track.innerHTML = list.map(function (it) {
+        return '<div class="reel-item" style="border-bottom-color:' + it.c + '"><b>' + it.n + '</b><span>' + it.p + ' м.</span></div>';
+      }).join("");
+    }
+
+    function selectCase(idx) {
+      if (spinning) return;
+      curCase = idx;
+      const c = CASES[idx];
+      document.getElementById("case-tabs").innerHTML = CASES.map(function (item, i) {
+        return '<button class="' + (i === idx ? "active" : "alt") + '" onclick="selectCase(' + i + ')">' + item.name + ' (' + item.price + ')</button>';
+      }).join("");
+      document.getElementById("case-title").textContent = "Кейс «" + c.name + "»";
+      document.getElementById("btn-open-case").textContent = "Открыть за " + c.price + " монет";
+      document.getElementById("drop-list").innerHTML = c.items.map(function (it) {
+        return '<div class="drop-row" style="border-left-color:' + it.c + '"><span><b>' + it.n + '</b> · ' + it.w + '%</span><span>' + it.p + ' монет</span></div>';
+      }).join("");
+      fillReel(c, null);
     }
 
     function openCase() {
       const out = document.getElementById("case-out");
-      if (balance < 100) { out.textContent = "Не хватает монет — возьми бонус."; return; }
-      balance -= 100;
-      const items = [["Стикер", 40, 55], ["Брелок", 110, 30], ["Редкий скин", 280, 12], ["Золотой нож", 800, 3]];
-      let r = Math.random() * 100, pick = items[0];
-      for (const it of items) { if ((r -= it[2]) <= 0) { pick = it; break; } }
-      balance += pick[1];
+      const c = CASES[curCase];
+      if (spinning) return;
+      if (balance < c.price) { out.textContent = "Не хватает монет — нажми бонус сверху."; return; }
+      spinning = true;
+      document.getElementById("btn-open-case").disabled = true;
+      balance = roundCoins(balance - c.price);
       sync();
-      out.textContent = "Выпало: " + pick[0] + " (+" + pick[1] + " монет)";
+      const winner = rollItem(c);
+      fillReel(c, winner);
+      const track = document.getElementById("reel-track");
+      const wrapW = track.parentElement.clientWidth;
+      const slotW = 90;
+      const jitter = Math.floor((Math.random() - 0.5) * 44);
+      const targetX = -(28 * slotW + slotW / 2 - wrapW / 2 + jitter);
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          track.style.transition = "transform 2.6s cubic-bezier(0.12, 0.85, 0.18, 1)";
+          track.style.transform = "translateX(" + targetX + "px)";
+        });
+      });
+      out.textContent = "Крутим ленту...";
+      setTimeout(function () {
+        balance = roundCoins(balance + winner.p);
+        sync();
+        spinning = false;
+        document.getElementById("btn-open-case").disabled = false;
+        out.textContent = "Выпало: " + winner.n + " (+" + winner.p + " монет)";
+      }, 2700);
+    }
+
+    const PLINKO_MODES = [
+      { bet: 10, rows: 8, mults: [0.2, 0.5, 1, 2, 5, 2, 1, 0.5, 0.2] },
+      { bet: 50, rows: 6, mults: [0.2, 0.6, 1.2, 4, 1.2, 0.6, 0.2] },
+      { bet: 100, rows: 4, mults: [0.3, 1.2, 3.5, 1.2, 0.3] },
+      { bet: 250, rows: 2, mults: [0.2, 2.8, 0.2] }
+    ];
+
+    let curPlinko = 0;
+    const pCv = document.getElementById("plinko-cv");
+    const pCtx = pCv.getContext("2d");
+    const balls = [];
+
+    function plinkoLayout(mode) {
+      const dx = Math.min(54, Math.floor(270 / mode.mults.length));
+      const dy = Math.floor(190 / mode.rows);
+      return { dx: dx, dy: dy, topY: 32 };
+    }
+
+    function selectPlinko(idx) {
+      curPlinko = idx;
+      const m = PLINKO_MODES[idx];
+      document.getElementById("plinko-bets").innerHTML = PLINKO_MODES.map(function (item, i) {
+        return '<button class="' + (i === idx ? "active" : "alt") + '" onclick="selectPlinko(' + i + ')">' + item.bet + ' м.</button>';
+      }).join("");
+      document.getElementById("plinko-title").textContent = "Плинко · " + m.mults.length + " контейнеров";
+      document.getElementById("btn-drop").textContent = "Бросить шарик (" + m.bet + " монет)";
+    }
+
+    function drawPlinko() {
+      pCtx.clearRect(0, 0, pCv.width, pCv.height);
+      const mode = PLINKO_MODES[curPlinko];
+      const lay = plinkoLayout(mode);
+      pCtx.fillStyle = "#94a3b8";
+      for (let r = 0; r < mode.rows; r++) {
+        for (let c = 0; c <= r; c++) {
+          const px = pCv.width / 2 + (c - r / 2) * lay.dx;
+          const py = lay.topY + r * lay.dy;
+          pCtx.beginPath();
+          pCtx.arc(px, py, 3.5, 0, Math.PI * 2);
+          pCtx.fill();
+        }
+      }
+      const slotY = lay.topY + mode.rows * lay.dy + 8;
+      const boxW = Math.max(24, lay.dx - 4);
+      pCtx.font = "bold 10px system-ui";
+      pCtx.textAlign = "center";
+      for (let s = 0; s < mode.mults.length; s++) {
+        const sx = pCv.width / 2 + (s - mode.rows / 2) * lay.dx;
+        const val = mode.mults[s];
+        pCtx.fillStyle = val >= 2 ? "#f59e0b" : (val >= 1 ? "#2563eb" : "#334155");
+        pCtx.fillRect(sx - boxW / 2, slotY, boxW, 24);
+        pCtx.fillStyle = "#fff";
+        pCtx.fillText("x" + val, sx, slotY + 15);
+      }
+      for (let i = balls.length - 1; i >= 0; i--) {
+        const b = balls[i];
+        b.t += 0.095;
+        if (b.t >= 1) {
+          b.t = 0;
+          b.step += 1;
+          if (b.step >= b.rows) {
+            const win = Math.round(b.bet * b.mult);
+            balance = roundCoins(balance + win);
+            sync();
+            document.getElementById("plinko-out").textContent = "Ставка " + b.bet + " · x" + b.mult + " -> +" + win + " монет";
+            balls.splice(i, 1);
+            continue;
+          }
+        }
+        const a = b.points[b.step];
+        const z = b.points[b.step + 1];
+        const x = a.x + (z.x - a.x) * b.t;
+        const y = a.y + (z.y - a.y) * b.t - Math.sin(b.t * Math.PI) * 7;
+        pCtx.fillStyle = "#facc15";
+        pCtx.beginPath();
+        pCtx.arc(x, y, 5.5, 0, Math.PI * 2);
+        pCtx.fill();
+      }
+      requestAnimationFrame(drawPlinko);
     }
 
     function dropBall() {
       const out = document.getElementById("plinko-out");
-      if (balance < 50) { out.textContent = "Не хватает монет — возьми бонус."; return; }
-      balance -= 50;
-      const mults = [0.2, 0.5, 1, 2, 5, 2, 1, 0.5, 0.2];
-      let slot = 0, path = "";
-      for (let i = 0; i < 8; i++) {
-        const right = Math.random() < 0.5;
-        slot += right ? 1 : 0;
-        path += right ? "П" : "Л";
-      }
-      const win = Math.round(50 * mults[slot]);
-      balance += win;
+      const mode = PLINKO_MODES[curPlinko];
+      if (balance < mode.bet) { out.textContent = "Не хватает монет — возьми бонус или выбери ставку ниже."; return; }
+      balance = roundCoins(balance - mode.bet);
       sync();
-      out.textContent = "Путь " + path + " -> x" + mults[slot] + " (+" + win + " монет)";
+      const lay = plinkoLayout(mode);
+      let col = 0;
+      const points = [{ x: pCv.width / 2, y: 12 }];
+      for (let r = 0; r < mode.rows; r++) {
+        const right = Math.random() < 0.5 ? 1 : 0;
+        col += right;
+        points.push({ x: pCv.width / 2 + (col - (r + 1) / 2) * lay.dx, y: lay.topY + (r + 1) * lay.dy - 4 });
+      }
+      balls.push({ points: points, step: 0, t: 0, rows: mode.rows, bet: mode.bet, mult: mode.mults[col] });
+      out.textContent = "Шарик летит (" + mode.mults.length + " контейнеров)...";
     }
 
-    let timer = null, mult = 1, crash = 2;
+    const rCv = document.getElementById("rocket-cv");
+    const rCtx = rCv.getContext("2d");
+    let rocketTimer = null;
+    let rocketMult = 1;
+    let rocketCrash = 2;
+    let rocketState = "idle";
+    let rocketStartMs = 0;
+
+    function drawRocket(m, state) {
+      rCtx.clearRect(0, 0, rCv.width, rCv.height);
+      rCtx.strokeStyle = "#1e293b";
+      rCtx.lineWidth = 1;
+      for (let y = 30; y < rCv.height; y += 35) {
+        rCtx.beginPath();
+        rCtx.moveTo(0, y);
+        rCtx.lineTo(rCv.width, y);
+        rCtx.stroke();
+      }
+      const prog = Math.min(1, Math.log(Math.max(1, m)) / Math.log(8));
+      const endX = 26 + prog * (rCv.width - 66);
+      const endY = rCv.height - 24 - Math.pow(prog, 0.85) * (rCv.height - 58);
+
+      rCtx.strokeStyle = state === "crash" ? "#ef4444" : (state === "win" ? "#22c55e" : "#38bdf8");
+      rCtx.lineWidth = 3;
+      rCtx.beginPath();
+      rCtx.moveTo(26, rCv.height - 24);
+      rCtx.quadraticCurveTo(26 + (endX - 26) * 0.65, rCv.height - 24, endX, endY);
+      rCtx.stroke();
+
+      rCtx.save();
+      rCtx.translate(endX, endY);
+      rCtx.rotate(-0.45 - prog * 0.25);
+      rCtx.font = "22px serif";
+      rCtx.textAlign = "center";
+      rCtx.textBaseline = "middle";
+      rCtx.fillText(state === "crash" ? "💥" : "🚀", 0, 0);
+      rCtx.restore();
+    }
+
     function startRocket() {
       const out = document.getElementById("rocket-out");
-      if (timer || balance < 100) { out.textContent = balance < 100 ? "Не хватает монет." : "Уже летит!"; return; }
-      balance -= 100;
+      if (rocketTimer || balance < 100) {
+        out.textContent = balance < 100 ? "Не хватает монет — возьми бонус." : "Уже летит!";
+        return;
+      }
+      balance = roundCoins(balance - 100);
       sync();
-      mult = 1;
-      crash = Math.min(15, Math.max(1.08, 0.96 / Math.random()));
+      rocketMult = 1;
+      rocketCrash = Math.min(15, Math.max(1.08, 0.96 / Math.random()));
+      rocketState = "fly";
+      rocketStartMs = performance.now();
       document.getElementById("btn-start").disabled = true;
       document.getElementById("btn-take").disabled = false;
-      out.textContent = "Летит...";
-      timer = setInterval(function () {
-        mult = +(mult + 0.06).toFixed(2);
-        document.getElementById("mult").textContent = "x" + mult.toFixed(2);
-        if (mult >= crash) {
-          clearInterval(timer); timer = null;
+      out.textContent = "Ракетка набирает высоту...";
+      rocketTimer = setInterval(function () {
+        const sec = (performance.now() - rocketStartMs) / 1000;
+        rocketMult = +Math.pow(1.42, sec).toFixed(2);
+        document.getElementById("mult").textContent = "x" + rocketMult.toFixed(2);
+        if (rocketMult >= rocketCrash) {
+          clearInterval(rocketTimer);
+          rocketTimer = null;
+          rocketState = "crash";
+          document.getElementById("mult").textContent = "x" + rocketCrash.toFixed(2);
           document.getElementById("btn-start").disabled = false;
           document.getElementById("btn-take").disabled = true;
-          out.textContent = "Бум на x" + crash.toFixed(2) + "!";
+          out.textContent = "Бум на x" + rocketCrash.toFixed(2) + "!";
         }
-      }, 100);
+        drawRocket(rocketMult, rocketState);
+      }, 40);
     }
 
     function takeRocket() {
-      if (!timer) return;
-      clearInterval(timer); timer = null;
-      const win = Math.round(100 * mult);
-      balance += win;
+      if (!rocketTimer) return;
+      clearInterval(rocketTimer);
+      rocketTimer = null;
+      rocketState = "win";
+      const win = Math.round(100 * rocketMult);
+      balance = roundCoins(balance + win);
       sync();
       document.getElementById("btn-start").disabled = false;
       document.getElementById("btn-take").disabled = true;
-      document.getElementById("rocket-out").textContent = "Забрал на x" + mult.toFixed(2) + " (+" + win + " монет)!";
+      document.getElementById("rocket-out").textContent = "Забрал на x" + rocketMult.toFixed(2) + " (+" + win + " монет)!";
+      drawRocket(rocketMult, rocketState);
     }
 
+    selectCase(0);
+    selectPlinko(0);
+    drawPlinko();
+    drawRocket(1, "idle");
+    updateEnergyUI();
     sync();
   </script>
 </body>
