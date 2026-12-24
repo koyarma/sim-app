@@ -60,8 +60,8 @@
     button.active { background: #2563eb; outline: 2px solid #93c5fd; }
     button.take { background: #16a34a; }
     button:disabled { opacity: 0.45; }
-    .snow-cap, #btn-open-multi, #btn-drop, #btn-start, #btn-run-up, #btn-streak { position: relative; overflow: visible; margin-top: 6px; }
-    .snow-cap::before, #btn-open-multi::before, #btn-drop::before, #btn-start::before, #btn-run-up::before, #btn-streak::before {
+    .snow-cap, #btn-open-multi, #btn-drop, #btn-start, #btn-run-up { position: relative; overflow: visible; margin-top: 6px; }
+    .snow-cap::before, #btn-open-multi::before, #btn-drop::before, #btn-start::before, #btn-run-up::before {
       content: "";
       position: absolute;
       top: -6px;
@@ -74,7 +74,7 @@
       pointer-events: none;
     }
     input.bet-input { width: 104px; background: #0f1420; color: #f4f6ff; border: 1px solid #334155; border-radius: 10px; padding: 8px 9px; font-size: 13px; font-weight: 700; text-align: center; }
-    input.ref-input { width: 100%; background: #0f1420; color: #cbd5e1; border: 1px solid #334155; border-radius: 10px; padding: 7px 9px; font-size: 11.5px; }
+    input.ref-input { width: 100%; background: #0f1420; color: #cbd5e1; border: 1px solid #334155; border-radius: 10px; padding: 8px 10px; font-size: 12px; }
     .big { font-size: 28px; font-weight: 800; margin: 6px 0; }
     .muted { color: #96a2c2; font-size: 12.5px; margin: 4px 0; }
     .case-list { display: grid; gap: 10px; margin-top: 8px; }
@@ -99,16 +99,41 @@
     .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: #121826; border-top: 1px solid #27324b; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; padding: 6px 5px; }
     .bottom-nav button { padding: 7px 2px; font-size: 11px; border-radius: 9px; background: transparent; color: #94a3b8; display: flex; flex-direction: column; align-items: center; gap: 2px; }
     .bottom-nav button.active { background: #1e2a45; color: #ffffff; outline: 1px solid #60a5fa; }
-    .modal-bg { position: fixed; inset: 0; z-index: 40; background: rgba(6, 9, 16, 0.82); display: flex; align-items: center; justify-content: center; padding: 12px; }
+    .modal-bg { position: fixed; inset: 0; z-index: 65; background: rgba(6, 9, 16, 0.84); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 12px; }
     .modal-bg[hidden] { display: none; }
-    .modal-box { width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto; background: #171e2e; border-radius: 18px; padding: 14px; border: 1px solid #334155; text-align: center; }
-    .drawer-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(6, 9, 16, 0.58); opacity: 0; pointer-events: none; transition: opacity 0.22s ease; }
+    .modal-box { width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto; background: linear-gradient(180deg, #1a243b 0%, #121928 100%); border-radius: 20px; padding: 16px; border: 1px solid #3b4f75; text-align: center; box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55); }
+    .drawer-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(6, 9, 16, 0.62); backdrop-filter: blur(3px); opacity: 0; pointer-events: none; transition: opacity 0.22s ease; }
     .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
-    .profile-drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 55; width: 56vw; min-width: 225px; max-width: 310px; background: #151c2c; border-left: 1px solid #334155; padding: 12px; overflow-y: auto; text-align: left; transform: translateX(100%); transition: transform 0.24s ease; box-shadow: -10px 0 28px rgba(0, 0, 0, 0.45); }
-    .profile-drawer.open { transform: translateX(0); }
-    .drawer-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 10px 0; }
-    .drawer-tabs button { padding: 7px 3px; font-size: 11px; }
-    .advent-strip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; margin-top: 8px; font-size: 11.5px; border-radius: 10px; background: linear-gradient(90deg, #b91c1c, #15803d); border: 1px solid #facc15; }
+    .profile-drawer {
+      position: fixed; left: 50%; bottom: 0; z-index: 55;
+      width: 100%; max-width: 420px; max-height: 46vh; overflow-y: auto;
+      background: linear-gradient(180deg, #1c2f4f 0%, #10192b 100%);
+      border-top: 2px solid rgba(254, 240, 138, 0.65);
+      border-radius: 24px 24px 0 0;
+      padding: 14px 14px 20px;
+      text-align: left;
+      transform: translate(-50%, 105%);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 -14px 36px rgba(0, 0, 0, 0.58);
+    }
+    .profile-drawer.open { transform: translate(-50%, 0); }
+    .profile-menu { display: grid; gap: 8px; margin-top: 10px; }
+    .profile-menu-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, rgba(220, 38, 38, 0.28), rgba(22, 163, 74, 0.24), rgba(30, 41, 59, 0.92));
+      border: 1px solid rgba(254, 240, 138, 0.45);
+      color: #f8fafc;
+      font-size: 14px;
+      font-weight: 800;
+      text-align: left;
+    }
+    .profile-menu-btn:active { transform: scale(0.98); }
+    .streak-strip { width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 11px 12px; margin-top: 10px; font-size: 13.5px; border-radius: 13px; background: linear-gradient(90deg, #d97706, #b45309); border: 1px solid #fde047; }
     .gift-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
     .gift-box {
       position: relative; aspect-ratio: 1 / 1; border-radius: 12px; border: 2px solid #facc15;
@@ -118,6 +143,13 @@
         linear-gradient(135deg, #dc2626, #991b1b);
       color: #fff; font-size: 18px; font-weight: 900; display: flex; align-items: center; justify-content: center; padding: 0;
       text-shadow: 0 2px 4px rgba(0, 0, 0, 0.75);
+    }
+    .gift-box.streak-box {
+      border-color: #fde047;
+      background:
+        linear-gradient(90deg, transparent 43%, #fde047 43%, #fde047 57%, transparent 57%),
+        linear-gradient(0deg, transparent 43%, #fde047 43%, #fde047 57%, transparent 57%),
+        linear-gradient(135deg, #f59e0b, #b45309);
     }
     .gift-box.done {
       background:
@@ -132,7 +164,7 @@
     .up-wheel-wrap { position: relative; width: 196px; height: 196px; margin: 8px auto; }
     .up-pointer { position: absolute; top: -6px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 9px solid transparent; border-right: 9px solid transparent; border-top: 16px solid #facc15; z-index: 4; }
     .up-center { position: absolute; inset: 34px; border-radius: 50%; background: #111725; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px solid #2b3550; }
-    .scroll-list { max-height: 155px; overflow-y: auto; }
+    .scroll-list { max-height: 220px; overflow-y: auto; }
   </style>
 </head>
 <body>
@@ -141,7 +173,7 @@
       <div class="muted" style="margin:0;">Баланс</div>
       <div class="bal-val"><span id="bal">50</span> м.</div>
     </div>
-    <button class="alt snow-cap" onclick="openProfileDrawer('inv')">Профиль<br><span style="font-size:10px;color:#93c5fd;">ID <span id="top-uid">0</span></span></button>
+    <button class="alt snow-cap" onclick="openProfileDrawer()">Профиль<br><span style="font-size:10px;color:#93c5fd;">ID <span id="top-uid">0</span></span></button>
   </div>
 
   <div class="card" id="tab-cases">
@@ -212,35 +244,8 @@
   </div>
 
   <div class="card" id="tab-bonuses" hidden>
-    <h3 style="margin:2px 0;">Бонусы и кликер</h3>
-    <div class="case-list">
-      <div class="case-card snow-cap" onclick="openRefCaseModal()">
-        <div class="case-square" style="background:linear-gradient(135deg,#0ea5e9,#1d4ed8);">🎁</div>
-        <div class="case-info">
-          <div class="case-name">Реферальный кейс</div>
-          <div class="case-price">Доступно: <span id="bonus-ref-cases">0</span> шт. (за ввод кода)</div>
-        </div>
-        <button class="take" id="btn-open-ref-card">Открыть</button>
-      </div>
-      <div class="case-card snow-cap" onclick="openStreakCaseModal()">
-        <div class="case-square" style="background:linear-gradient(135deg,#f59e0b,#b45309);">🔥</div>
-        <div class="case-info">
-          <div class="case-name">Кейс за стрик</div>
-          <div class="case-price">Доступно: <span id="bonus-streak-cases">0</span> шт. (за 7-й день)</div>
-        </div>
-        <button class="take" id="btn-open-streak-card">Открыть</button>
-      </div>
-    </div>
-    <div class="drop-list">
-      <div class="drop-row" style="border-left-color:#f59e0b;">
-        <div>
-          <b>Стрик входа · День <span id="streak-day-num">1</span></b><br>
-          <span class="muted" id="daily-status">Награда: 30 монет</span>
-        </div>
-        <button class="take" id="btn-streak" onclick="claimDailyBonus()">+30 м.</button>
-      </div>
-    </div>
-    <h4 id="clicker-title" style="margin:12px 0 4px;">Кликер (+0.5 монеты за клик)</h4>
+    <h3 style="margin:2px 0;">⚡ Кликер</h3>
+    <h4 id="clicker-title" style="margin:8px 0 4px;">Кликер (+0.5 монеты за клик)</h4>
     <button class="click-btn" id="btn-click" onclick="tapCoin()">
       <span id="click-gain">+0.5</span>
       <span style="font-size:12px;font-weight:600;">1 энергия</span>
@@ -266,10 +271,87 @@
     </div>
   </div>
 
+  <div class="card" id="tab-prof-bonuses" hidden>
+    <div class="row" style="justify-content:space-between;">
+      <h3 style="margin:0;">🎁 Бонусы</h3>
+      <button class="alt" onclick="openProfileDrawer()">← Назад</button>
+    </div>
+    <div class="case-list">
+      <div class="case-card snow-cap" onclick="openRefCaseModal()">
+        <div class="case-square" style="background:linear-gradient(135deg,#0ea5e9,#1d4ed8);">🎁</div>
+        <div class="case-info">
+          <div class="case-name">Реферальный кейс</div>
+          <div class="case-price">Доступно: <span id="bonus-ref-cases">0</span> шт. (за ввод кода)</div>
+        </div>
+        <button class="take" id="btn-open-ref-card">Открыть</button>
+      </div>
+      <div class="case-card snow-cap" onclick="openStreakCaseModal()">
+        <div class="case-square" style="background:linear-gradient(135deg,#f59e0b,#b45309);">🔥</div>
+        <div class="case-info">
+          <div class="case-name">Кейс за стрик</div>
+          <div class="case-price">Доступно: <span id="bonus-streak-cases">0</span> шт. (за 7-й день)</div>
+        </div>
+        <button class="take" id="btn-open-streak-card">Открыть</button>
+      </div>
+    </div>
+    <button class="streak-strip" onclick="showTab('streak')">🔥 Стрик · День <span id="streak-day-num">1</span></button>
+  </div>
+
+  <div class="card" id="tab-prof-inv" hidden>
+    <div class="row" style="justify-content:space-between;">
+      <h3 style="margin:0;">🎒 Инвентарь (<span id="inv-count">0</span>)</h3>
+      <button class="alt" onclick="openProfileDrawer()">← Назад</button>
+    </div>
+    <p id="inv-summary" class="muted" style="margin-top:8px;">Предметов: 0 · 0 м.</p>
+    <button id="btn-sell-all" class="take" style="width:100%;" onclick="sellAllItems()" disabled>Продать всё (0 м.)</button>
+    <div class="drop-list scroll-list" id="inv-list"></div>
+  </div>
+
+  <div class="card" id="tab-prof-refs" hidden>
+    <div class="row" style="justify-content:space-between;">
+      <h3 style="margin:0;">👥 Рефералы</h3>
+      <button class="alt" onclick="openProfileDrawer()">← Назад</button>
+    </div>
+    <div class="drop-list">
+      <div class="drop-row" style="border-left-color:#38bdf8;">
+        <span>Твой код</span>
+        <b id="prof-ref-code">REF-0</b>
+      </div>
+      <div class="drop-row" style="border-left-color:#a855f7;">
+        <span>Пригласил</span>
+        <b id="prof-inviter">нет</b>
+      </div>
+      <div class="drop-row" style="border-left-color:#22c55e;">
+        <span>5% с выигрышей ≥500</span>
+        <b><span id="prof-ref-earn">0</span> м.</b>
+      </div>
+    </div>
+    <p class="muted" style="margin-top:8px;">Ссылка даёт пригласившему 5% от выигрышей от 500 м., а ввод кода — 1 Реферальный кейс:</p>
+    <input class="ref-input" id="ref-link-input" readonly>
+    <div class="row" style="margin-top:6px;">
+      <button style="flex:1;" onclick="copyRefLink()">Копировать</button>
+      <button class="take" style="flex:1;" onclick="shareRefTelegram()">В TG</button>
+    </div>
+    <div class="row" style="margin-top:8px;">
+      <input class="ref-input" id="manual-ref-input" placeholder="Код друга (REF-...)">
+      <button class="alt" style="width:100%;" id="btn-apply-ref" onclick="applyManualRef()">Активировать (+1 кейс)</button>
+    </div>
+    <p id="ref-status" class="muted"></p>
+  </div>
+
+  <div class="card" id="tab-streak" hidden>
+    <div class="row" style="justify-content:space-between;">
+      <h3 style="margin:0;">🔥 Стрик</h3>
+      <button class="alt" onclick="showTab('prof-bonuses')">✕</button>
+    </div>
+    <div class="advent-detail" id="streak-detail" hidden></div>
+    <div class="gift-grid" id="streak-grid"></div>
+  </div>
+
   <div class="card" id="tab-advent" hidden>
     <div class="row" style="justify-content:space-between;">
       <h3 style="margin:0;">📅 Адвент</h3>
-      <button class="alt" onclick="showTab('cases')">✕</button>
+      <button class="alt" onclick="openProfileDrawer()">✕</button>
     </div>
     <div class="advent-detail" id="advent-detail" hidden></div>
     <div class="gift-grid" id="advent-list"></div>
@@ -280,7 +362,7 @@
     <button id="nav-plinko" onclick="showTab('plinko')"><span>⚪</span><span>Плинко</span></button>
     <button id="nav-upgrade" onclick="showTab('upgrade')"><span>⚡</span><span>Апгрейд</span></button>
     <button id="nav-rocket" onclick="showTab('rocket')"><span>🚀</span><span>Ракетка</span></button>
-    <button id="nav-bonuses" onclick="showTab('bonuses')"><span>🎁</span><span>Бонусы</span></button>
+    <button id="nav-bonuses" onclick="showTab('bonuses')"><span>⚡</span><span>Кликер</span></button>
   </div>
 
   <div class="modal-bg" id="case-modal" hidden>
@@ -301,71 +383,16 @@
   <aside class="profile-drawer" id="profile-drawer">
     <div class="row" style="justify-content:space-between;">
       <div>
-        <div style="font-size:15px;font-weight:800;">Профиль</div>
+        <div style="font-size:16px;font-weight:800;">🎄 Профиль</div>
         <div class="muted" style="margin:0;">ID <span id="prof-uid">0</span> · <span id="prof-bal">50</span> м.</div>
       </div>
       <button class="alt" onclick="closeProfileDrawer()">✕</button>
     </div>
-
-    <div class="drawer-tabs">
-      <button id="dtab-inv" class="active" onclick="switchDrawerTab('inv')">Вещи (<span id="inv-count">0</span>)</button>
-      <button id="dtab-refs" class="alt" onclick="switchDrawerTab('refs')">Рефералы</button>
-      <button id="dtab-bonus" class="alt" onclick="switchDrawerTab('bonus')">Бонусы</button>
-    </div>
-
-    <div id="dpanel-inv">
-      <p id="inv-summary" class="muted">Предметов: 0 · 0 м.</p>
-      <button id="btn-sell-all" class="take" style="width:100%;" onclick="sellAllItems()" disabled>Продать всё (0 м.)</button>
-      <div class="drop-list" id="inv-list"></div>
-    </div>
-
-    <div id="dpanel-refs" hidden>
-      <div class="drop-list">
-        <div class="drop-row" style="border-left-color:#38bdf8;">
-          <span>Твой код</span>
-          <b id="prof-ref-code">REF-0</b>
-        </div>
-        <div class="drop-row" style="border-left-color:#a855f7;">
-          <span>Пригласил</span>
-          <b id="prof-inviter">нет</b>
-        </div>
-        <div class="drop-row" style="border-left-color:#22c55e;">
-          <span>5% с выигрышей ≥500</span>
-          <b><span id="prof-ref-earn">0</span> м.</b>
-        </div>
-      </div>
-      <p class="muted" style="margin-top:8px;">Ссылка даёт пригласившему 5% от выигрышей от 500 м., а ввод кода — 1 Реферальный кейс:</p>
-      <input class="ref-input" id="ref-link-input" readonly>
-      <div class="row" style="margin-top:6px;">
-        <button style="flex:1;" onclick="copyRefLink()">Копировать</button>
-        <button class="take" style="flex:1;" onclick="shareRefTelegram()">В TG</button>
-      </div>
-      <div class="row" style="margin-top:8px;">
-        <input class="ref-input" id="manual-ref-input" placeholder="Код друга (REF-...)">
-        <button class="alt" style="width:100%;" id="btn-apply-ref" onclick="applyManualRef()">Активировать (+1 кейс)</button>
-      </div>
-      <p id="ref-status" class="muted"></p>
-    </div>
-
-    <div id="dpanel-bonus" hidden>
-      <div class="drop-list">
-        <div class="drop-row" style="border-left-color:#0ea5e9;">
-          <div>
-            <b>Реф. кейс</b><br>
-            <span class="muted">В наличии: <span id="drawer-ref-cases">0</span> шт.</span>
-          </div>
-          <button class="take" onclick="closeProfileDrawer();showTab('bonuses');openRefCaseModal()">Кейс</button>
-        </div>
-        <div class="drop-row" style="border-left-color:#f59e0b;">
-          <div>
-            <b>Стрик дня</b><br>
-            <span class="muted" id="drawer-daily-status">+30 м.</span>
-          </div>
-          <button class="take" id="btn-drawer-daily" onclick="claimDailyBonus()">+30</button>
-        </div>
-      </div>
-      <button class="advent-strip" onclick="closeProfileDrawer();showTab('advent')">📅 Адвент-календарь</button>
-      <button class="alt" style="width:100%;margin-top:6px;" onclick="closeProfileDrawer();showTab('bonuses')">Бонусы и кликер</button>
+    <div class="profile-menu">
+      <button class="profile-menu-btn" onclick="openProfilePage('prof-bonuses')">🎁 Бонусы</button>
+      <button class="profile-menu-btn" onclick="openProfilePage('prof-inv')">🎒 Инвентарь</button>
+      <button class="profile-menu-btn" onclick="openProfilePage('prof-refs')">👥 Рефералы</button>
+      <button class="profile-menu-btn" onclick="openProfilePage('advent')">📅 Адвент-календарь</button>
     </div>
   </aside>
   <script>
@@ -416,7 +443,6 @@
       localStorage.setItem("sim_ref_cases_v1", refCases);
       localStorage.setItem("sim_ref_earned_v1", roundCoins(refEarned));
       document.getElementById("bonus-ref-cases").textContent = refCases;
-      document.getElementById("drawer-ref-cases").textContent = refCases;
       document.getElementById("prof-ref-earn").textContent = roundCoins(refEarned);
     }
 
@@ -465,17 +491,8 @@
       updateDailyBonusUI();
     }
 
-    function switchDrawerTab(name) {
-      for (const id of ["inv", "refs", "bonus"]) {
-        document.getElementById("dpanel-" + id).hidden = id !== name;
-        document.getElementById("dtab-" + id).className = id === name ? "active" : "alt";
-      }
+    function openProfileDrawer() {
       refreshDrawerData();
-    }
-
-    function openProfileDrawer(tab) {
-      document.getElementById("ref-status").textContent = localStorage.getItem("sim_ref_used_v2") ? "Код уже активирован — 5% с выигрышей от 500 м. активны." : "";
-      switchDrawerTab(tab || "inv");
       document.getElementById("drawer-backdrop").classList.add("open");
       document.getElementById("profile-drawer").classList.add("open");
     }
@@ -483,6 +500,17 @@
     function closeProfileDrawer() {
       document.getElementById("drawer-backdrop").classList.remove("open");
       document.getElementById("profile-drawer").classList.remove("open");
+    }
+
+    function openProfilePage(pageId) {
+      closeProfileDrawer();
+      if (pageId === "prof-refs") {
+        document.getElementById("ref-status").textContent = localStorage.getItem("sim_ref_used_v2")
+          ? "Код уже активирован — 5% с выигрышей от 500 м. активны."
+          : "";
+      }
+      refreshDrawerData();
+      showTab(pageId);
     }
 
     function applyManualRef() {
@@ -552,44 +580,89 @@
     let streakCases = Number(localStorage.getItem("sim_streak_cases_v1") ?? 0);
     if (Number.isNaN(streakCases) || streakCases < 0) streakCases = 0;
 
+    let selectedStreakIdx = null;
+
+    function activeStreakCount() {
+      if (lastDailyTs > 0 && Date.now() - lastDailyTs > DAILY_MS * 2) return 0;
+      return streakCount;
+    }
+
     function nextStreakDay() {
-      if (lastDailyTs > 0 && Date.now() - lastDailyTs > DAILY_MS * 2) return 1;
-      return streakCount + 1;
+      return activeStreakCount() + 1;
     }
 
     function openStreakCaseModal() {
       showCaseModalWith(STREAK_CASE);
     }
 
+    function openStreakBox(idx) {
+      selectedStreakIdx = idx;
+      renderStreakGrid();
+    }
+
+    function closeStreakBox() {
+      selectedStreakIdx = null;
+      renderStreakGrid();
+    }
+
+    function renderStreakGrid() {
+      const grid = document.getElementById("streak-grid");
+      const detail = document.getElementById("streak-detail");
+      if (!grid || !detail) return;
+      const doneTotal = activeStreakCount();
+      const doneInCycle = doneTotal % 7;
+      const ready = (DAILY_MS - (Date.now() - lastDailyTs)) <= 0;
+      const currentCycleIdx = doneInCycle + 1;
+
+      grid.innerHTML = [1, 2, 3, 4, 5, 6, 7].map(function (idx) {
+        const isDone = idx <= doneInCycle;
+        const isLocked = !isDone && (idx > currentCycleIdx || !ready);
+        const cls = "gift-box streak-box" + (isDone ? " done" : (isLocked ? " locked" : ""));
+        return '<button class="' + cls + '" onclick="openStreakBox(' + idx + ')">' + idx + '</button>';
+      }).join("");
+
+      if (!selectedStreakIdx) {
+        detail.hidden = true;
+        detail.innerHTML = "";
+        return;
+      }
+
+      const idx = selectedStreakIdx;
+      const reward = STREAK_REWARDS[idx - 1];
+      const rewardText = reward === "case" ? "Кейс за стрик" : ("+" + reward + " м.");
+      const isDone = idx <= doneInCycle;
+      const canClaim = idx === currentCycleIdx && ready;
+      const left = Math.max(0, DAILY_MS - (Date.now() - lastDailyTs));
+      const hrs = Math.floor(left / 3600000);
+      const mins = Math.ceil((left % 3600000) / 60000);
+
+      let statusNote = "Откроется на " + idx + "-й день подряд";
+      let actionBtn = '<button class="alt" disabled>Закрыто</button>';
+      if (isDone) {
+        statusNote = "Награда этого дня уже получена";
+        actionBtn = '<button class="alt" disabled>Забрано</button>';
+      } else if (canClaim) {
+        statusNote = "Доступно прямо сейчас";
+        actionBtn = '<button class="take" onclick="claimDailyBonus()">Забрать</button>';
+      } else if (idx === currentCycleIdx) {
+        statusNote = "Будет доступно через " + hrs + " ч. " + mins + " мин.";
+        actionBtn = '<button class="alt" disabled>Ждём таймер</button>';
+      }
+
+      detail.hidden = false;
+      detail.innerHTML =
+        '<button class="alt" style="position:absolute;top:8px;right:8px;padding:4px 8px;" onclick="closeStreakBox()">✕</button>' +
+        '<div style="font-size:17px;font-weight:800;">День ' + idx + '</div>' +
+        '<div style="font-size:14px;color:#facc15;font-weight:700;margin-top:4px;">Награда: ' + rewardText + '</div>' +
+        '<div class="advent-task-pill">' + statusNote + '</div>' +
+        actionBtn;
+    }
+
     function updateDailyBonusUI() {
       const day = nextStreakDay();
-      const reward = STREAK_REWARDS[(day - 1) % 7];
-      const rewardText = reward === "case" ? "Кейс за стрик" : (reward + " монет");
-      const left = DAILY_MS - (Date.now() - lastDailyTs);
-      const ready = left <= 0;
-
       document.getElementById("bonus-streak-cases").textContent = streakCases;
       document.getElementById("streak-day-num").textContent = day;
-
-      const btn = document.getElementById("btn-streak");
-      const status = document.getElementById("daily-status");
-      btn.disabled = !ready;
-      btn.textContent = reward === "case" ? "Кейс 🔥" : ("+" + reward + " м.");
-      if (ready) {
-        status.textContent = "Готово: " + rewardText;
-      } else {
-        const hrs = Math.floor(left / 3600000);
-        const mins = Math.ceil((left % 3600000) / 60000);
-        status.textContent = "Через " + hrs + " ч. " + mins + " мин. (" + rewardText + ")";
-      }
-
-      const dBtn = document.getElementById("btn-drawer-daily");
-      const dStatus = document.getElementById("drawer-daily-status");
-      if (dBtn && dStatus) {
-        dBtn.disabled = !ready;
-        dBtn.textContent = reward === "case" ? "🔥" : ("+" + reward);
-        dStatus.textContent = ready ? ("День " + day + ": " + rewardText) : status.textContent;
-      }
+      renderStreakGrid();
     }
 
     function claimDailyBonus() {
@@ -790,14 +863,20 @@
       ctx.closePath();
     }
 
+    const ALL_TABS = ["cases", "plinko", "upgrade", "rocket", "bonuses", "prof-bonuses", "prof-inv", "prof-refs", "streak", "advent"];
+
     function showTab(name) {
-      for (const id of ["cases", "plinko", "upgrade", "rocket", "bonuses", "advent"]) {
-        document.getElementById("tab-" + id).hidden = id !== name;
+      for (const id of ALL_TABS) {
+        const el = document.getElementById("tab-" + id);
+        if (el) el.hidden = id !== name;
         const b = document.getElementById("nav-" + id);
         if (b) b.className = id === name ? "active" : "";
       }
       if (name === "rocket") drawRocket(rocketMult, rocketState);
-      if (name === "bonuses") { saveRefState(); updateEnergyUI(); updateDailyBonusUI(); }
+      if (name === "bonuses") updateEnergyUI();
+      if (name === "prof-bonuses" || name === "streak") { saveRefState(); updateDailyBonusUI(); }
+      if (name === "prof-inv") renderInventory();
+      if (name === "prof-refs") refreshDrawerData();
       if (name === "upgrade") { renderUpgradeUI(); drawUpgradeWheel(upPct, upAngle); }
       if (name === "advent") renderAdvent();
     }
