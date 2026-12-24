@@ -1590,6 +1590,33 @@
     saveRefState();
     updateEnergyUI();
     updateDailyBonusUI();
+        (function loadRemoteGifts() {
+      fetch("./gifts.json?t=" + Date.now(), { cache: "no-store" })
+        .then(function (r) { return r.ok ? r.json() : []; })
+        .then(function (list) {
+          if (!Array.isArray(list)) return;
+          let claimed = [];
+          try {
+            const saved = JSON.parse(localStorage.getItem("sim_direct_gifts_v1") || "[]");
+            if (Array.isArray(saved)) claimed = saved;
+          } catch (e) {}
+
+          let changed = false;
+          for (const g of list) {
+            const match = g.uid === "ALL" || String(g.uid) === String(USER_ID);
+            if (!match || claimed.includes(g.id)) continue;
+            balance = roundCoins(balance + Number(g.coins || 0));
+            claimed.push(g.id);
+            changed = true;
+          }
+          if (changed) {
+            localStorage.setItem("sim_direct_gifts_v1", JSON.stringify(claimed));
+            sync();
+          }
+        })
+        .catch(function () {});
+    })();
+
     sync();
   </script>
 </body>
