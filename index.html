@@ -1590,7 +1590,7 @@
     saveRefState();
     updateEnergyUI();
     updateDailyBonusUI();
-        (function loadRemoteGifts() {
+        ;(function loadRemoteGifts() {
       fetch("./gifts.json?t=" + Date.now(), { cache: "no-store" })
         .then(function (r) { return r.ok ? r.json() : []; })
         .then(function (list) {
